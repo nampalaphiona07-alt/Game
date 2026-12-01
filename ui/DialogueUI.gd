@@ -99,12 +99,21 @@ func _show_node(node_id: String) -> void:
 func _on_choice_pressed(choice: Dictionary) -> void:
 	AudioManager.play_sfx("click")
 	var action_id: String = str(choice.get("action", ""))
+	var handoff_actions: Array = [
+		"negotiate_supplier_batna",
+		"open_negotiation_marcus",
+		"pitch_angel_seed",
+		"open_pitch_simulator",
+	]
 	if not action_id.is_empty():
 		var note: String = LearningEngine.execute_dialogue_action(action_id, _current_npc_id)
 		if not note.is_empty():
 			_feedback_lbl.text = note
 			EventBus.toast_requested.emit("Conversation Outcome", note, "info")
 		MissionEngine.evaluate_progress()
+	if action_id in handoff_actions:
+		visible = false
+		return
 	var next_id: String = str(choice.get("next", "end"))
 	if next_id == "end":
 		close_dialogue()

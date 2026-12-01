@@ -53,13 +53,24 @@ func _build_ui() -> void:
 	split.add_theme_constant_override("separation", 12)
 	vbox.add_child(split)
 
+	var map_col := VBoxContainer.new()
+	map_col.add_theme_constant_override("separation", 6)
+	split.add_child(map_col)
+
 	var map_bg := PanelContainer.new()
-	map_bg.custom_minimum_size = Vector2(430, 440)
+	map_bg.custom_minimum_size = Vector2(430, 410)
 	_map_canvas = Control.new()
-	_map_canvas.custom_minimum_size = Vector2(420, 430)
+	_map_canvas.custom_minimum_size = Vector2(420, 400)
 	_map_canvas.draw.connect(_draw_blueprint_map)
+	_map_canvas.gui_input.connect(_on_blueprint_clicked)
 	map_bg.add_child(_map_canvas)
-	split.add_child(map_bg)
+	map_col.add_child(map_bg)
+
+	var legend := Label.new()
+	legend.text = "Click any district on map to Transit | Pink=You  Green=Owned  Amber=For Lease"
+	legend.add_theme_font_size_override("font_size", 11)
+	legend.modulate = Color(0.75, 0.88, 0.96)
+	map_col.add_child(legend)
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -75,15 +86,31 @@ func _build_ui() -> void:
 func _world_to_map(wx: float, wz: float) -> Vector2:
 	var nx: float = clampf((wx + 125.0) / 250.0, 0.04, 0.96)
 	var nz: float = clampf((wz + 125.0) / 310.0, 0.04, 0.96)
-	return Vector2(nx * 410.0, nz * 420.0)
+	return Vector2(nx * 410.0, nz * 392.0)
+
+
+func _on_blueprint_clicked(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var click_pos: Vector2 = (event as InputEventMouseButton).position
+		var best_dist_id: String = ""
+		var best_d: float = 48.0
+		for dist in DataManager.districts:
+			var c_arr: Array = dist.get("center", [0.0, 0.0, 0.0])
+			var mp: Vector2 = _world_to_map(float(c_arr[0]), float(c_arr[2]))
+			var d: float = click_pos.distance_to(mp)
+			if d < best_d:
+				best_d = d
+				best_dist_id = str(dist.get("id", ""))
+		if not best_dist_id.is_empty():
+			_on_transit_pressed(best_dist_id)
 
 
 func _draw_blueprint_map() -> void:
 	if _map_canvas == null:
 		return
-	_map_canvas.draw_rect(Rect2(Vector2.ZERO, Vector2(420, 430)), Color(0.08, 0.14, 0.22))
+	_map_canvas.draw_rect(Rect2(Vector2.ZERO, Vector2(420, 400)), Color(0.08, 0.14, 0.22))
 	# Coastline ocean at bottom (Port Aurelia)
-	_map_canvas.draw_rect(Rect2(Vector2(0, 368), Vector2(420, 62)), Color(0.10, 0.34, 0.56))
+	_map_canvas.draw_rect(Rect2(Vector2(0, 344), Vector2(420, 56)), Color(0.10, 0.34, 0.56))
 	# Avenue grid lines
 	for coord in [-105.0, -36.0, 36.0, 108.0]:
 		var p_h: Vector2 = _world_to_map(-120.0, coord)

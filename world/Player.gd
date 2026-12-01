@@ -145,6 +145,10 @@ func _physics_process(delta: float) -> void:
 
 	if in_vehicle != null and is_instance_valid(in_vehicle):
 		global_position = in_vehicle.global_position + Vector3(0.0, 0.6, 0.0)
+		if not _dragging_camera:
+			var veh_yaw: float = in_vehicle.rotation.y
+			camera_yaw = lerp_angle(camera_yaw, veh_yaw, 2.4 * delta)
+			_update_camera_transform()
 		GameState.player_position = global_position
 		return
 
@@ -171,8 +175,8 @@ func _physics_process(delta: float) -> void:
 		_animate_idle(delta)
 
 	move_and_slide()
-	global_position.x = clampf(global_position.x, -125.0, 125.0)
-	global_position.z = clampf(global_position.z, -125.0, 185.0)
+	global_position.x = clampf(global_position.x, -122.0, 122.0)
+	global_position.z = clampf(global_position.z, -122.0, 162.0)
 	GameState.player_position = global_position
 
 

@@ -27,7 +27,7 @@ var _interior_props_root: Node3D
 var _in_interior: bool = false
 var _saved_exterior_pos: Vector3 = Vector3.ZERO
 var _hour_timer: float = 0.0
-var _ui_open_count: int = 0
+var _ui_modal_open: bool = false
 
 
 func _ready() -> void:
@@ -775,7 +775,7 @@ func teleport_to_district(district_id: String) -> void:
 
 
 func _process(delta: float) -> void:
-	if _ui_open_count > 0:
+	if _ui_modal_open:
 		return
 	if not GameState.active_delivery.is_empty():
 		var left: float = float(GameState.active_delivery.get("time_left", 0.0)) - delta
@@ -882,6 +882,6 @@ func _on_ui_panel_requested(_panel: String) -> void:
 
 
 func set_ui_modal_open(is_open: bool) -> void:
-	_ui_open_count = maxi(0, _ui_open_count + (1 if is_open else -1))
+	_ui_modal_open = is_open
 	if player != null:
-		player.input_blocked = _ui_open_count > 0
+		player.input_blocked = _ui_modal_open
