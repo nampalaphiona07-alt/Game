@@ -1,0 +1,166 @@
+{
+  "schema_version": "1.0.0",
+  "chapters": [
+    {
+      "chapter": 1,
+      "id": "ch1_the_beginning",
+      "title": "Chapter 1 — The Beginning",
+      "subtitle": "Arrive in Runway City, budget wisely, and uncover real customer problems.",
+      "domain": "fundamentals",
+      "briefing": "You arrive in Oakwood Commons with $1,200 in savings. Before spending a cent on inventory, explore the city, speak with residents and market shoppers, and record at least 3 genuine customer pain points.",
+      "objectives": [
+        {"id": "visit_market", "text": "Explore Harborfront Open Market or Meridian Plaza", "type": "district_visited", "target": "harborfront_market", "required": 1},
+        {"id": "conduct_interviews", "text": "Conduct 3 Customer Discovery interviews with city residents/shoppers", "type": "interviews_completed", "required": 3},
+        {"id": "preserve_runway", "text": "Maintain personal cash above $900 while budgeting", "type": "cash_min", "required": 900.0}
+      ],
+      "reward_cash": 250.0,
+      "reward_reputation": 6.0,
+      "reward_knowledge": {"fundamentals": 25}
+    },
+    {
+      "chapter": 2,
+      "id": "ch2_first_opportunity",
+      "title": "Chapter 2 — The First Opportunity",
+      "subtitle": "Define a Minimum Viable Segment, craft a Value Proposition, and run an MVP test.",
+      "domain": "value_proposition",
+      "briefing": "Visit Mentor Elena Vance at Runway Venture Incubator, map your customer problem and value proposition on the Visual Strategy Board ([T]), and run a low-cost MVP test at Harborfront Pavilion.",
+      "objectives": [
+        {"id": "strategy_board_setup", "text": "Create >= 3 linked cards (Problem, Segment, Value Prop) on the Strategy Board", "type": "strategy_cards_min", "required": 3},
+        {"id": "mentor_review", "text": "Have Mentor Elena Vance review your Strategy Board", "type": "flag_set", "target": "mentor_reviewed_board", "required": 1},
+        {"id": "launch_mvp", "text": "Launch your first MVP venture (or pop-up stall) and complete 1 day of sales", "type": "businesses_min", "required": 1}
+      ],
+      "reward_cash": 400.0,
+      "reward_reputation": 8.0,
+      "reward_knowledge": {"value_proposition": 30, "market_research": 20}
+    },
+    {
+      "chapter": 3,
+      "id": "ch3_first_business",
+      "title": "Chapter 3 — The First Business",
+      "subtitle": "Procure inventory, price above break-even, and master cash flow.",
+      "domain": "financial_management",
+      "briefing": "Register your enterprise license at City Hall, procure wholesale inventory from Sunvalley or Ironworks, set profitable unit pricing, and generate cumulative revenue.",
+      "objectives": [
+        {"id": "register_license", "text": "Obtain an official Enterprise License at City Hall", "type": "flag_set", "target": "city_hall_licensed", "required": 1},
+        {"id": "cumulative_sales", "text": "Reach $1,500 in cumulative business revenue", "type": "total_revenue_min", "required": 1500.0},
+        {"id": "positive_margin", "text": "Operate with positive gross margin (>= 20%) and stock available", "type": "positive_margin_business", "required": 1}
+      ],
+      "reward_cash": 600.0,
+      "reward_reputation": 10.0,
+      "reward_knowledge": {"financial_management": 30, "operations": 20}
+    },
+    {
+      "chapter": 4,
+      "id": "ch4_competitive_market",
+      "title": "Chapter 4 — The Competitive Market",
+      "subtitle": "Rivals enter your market—win with positioning and differentiation, not margin suicide.",
+      "domain": "marketing_sales",
+      "briefing": "A well-funded rival has opened nearby! Study competitor prices in the Business Hub, strengthen your CORE quality or target a focused segment, and sustain customer satisfaction >= 65%.",
+      "objectives": [
+        {"id": "beat_rivalry", "text": "Achieve Customer Satisfaction >= 65% in a competitive market", "type": "satisfaction_min", "required": 65.0},
+        {"id": "marketing_funnel", "text": "Run a targeted marketing campaign for your beachhead segment", "type": "flag_set", "target": "targeted_campaign_run", "required": 1},
+        {"id": "profit_streak", "text": "Hold business + personal net worth >= $3,200", "type": "net_worth_min", "required": 3200.0}
+      ],
+      "reward_cash": 850.0,
+      "reward_reputation": 10.0,
+      "reward_knowledge": {"marketing_sales": 35, "value_proposition": 25}
+    },
+    {
+      "chapter": 5,
+      "id": "ch5_building_team",
+      "title": "Chapter 5 — Building a Team",
+      "subtitle": "Recruit employees at Polytech, delegate roles, and protect team welfare.",
+      "domain": "leadership",
+      "briefing": "You cannot scale alone forever. Visit Runway Polytech to recruit talent, hire at least 2 employees with fair wages, and resolve a workplace delegation challenge.",
+      "objectives": [
+        {"id": "hire_staff", "text": "Employ at least 2 team members across your businesses", "type": "employees_min", "required": 2},
+        {"id": "team_welfare", "text": "Maintain Employee Welfare score >= 70%", "type": "employee_welfare_min", "required": 70.0},
+        {"id": "resolve_conflict", "text": "Coach your team or resolve a staff workflow check-in", "type": "flag_set", "target": "team_coached", "required": 1}
+      ],
+      "reward_cash": 1100.0,
+      "reward_reputation": 12.0,
+      "reward_knowledge": {"leadership": 40}
+    },
+    {
+      "chapter": 6,
+      "id": "ch6_growth",
+      "title": "Chapter 6 — Growth",
+      "subtitle": "Apply CORE, Levers, and Multipliers with healthy LTV >= 3x CAC.",
+      "domain": "business_models",
+      "briefing": "Transform manual hustle into a scalable business model: equip at least one Operational Lever and one Revenue Multiplier in the Business Hub while maintaining LTV >= 3x CAC.",
+      "objectives": [
+        {"id": "equip_lever_multiplier", "text": "Activate both a Lever and a Multiplier on a business", "type": "lever_and_multiplier_active", "required": 1},
+        {"id": "healthy_ltv_cac", "text": "Achieve LTV / CAC ratio >= 3.0x on an active venture", "type": "ltv_cac_min", "required": 3.0},
+        {"id": "growth_revenue", "text": "Reach $6,000 cumulative revenue", "type": "total_revenue_min", "required": 6000.0}
+      ],
+      "reward_cash": 1500.0,
+      "reward_reputation": 12.0,
+      "reward_knowledge": {"business_models": 45, "financial_management": 25}
+    },
+    {
+      "chapter": 7,
+      "id": "ch7_economic_challenges",
+      "title": "Chapter 7 — Economic Challenges",
+      "subtitle": "Weather inflation, supply disruptions, and working capital pressure.",
+      "domain": "operations",
+      "briefing": "A city-wide supply crunch and inflation spike have hit Runway City! Diversify procurement or secure a supplier agreement, protect cash reserves, and keep Resilience >= 65%.",
+      "objectives": [
+        {"id": "resilience_check", "text": "Maintain Business Resilience >= 65% during market turbulence", "type": "resilience_min", "required": 65.0},
+        {"id": "negotiate_supplier", "text": "Negotiate a supplier or wholesale bulk contract", "type": "flag_set", "target": "supplier_contract_signed", "required": 1},
+        {"id": "survive_days", "text": "Advance and operate profitably past Day 12", "type": "day_min", "required": 12}
+      ],
+      "reward_cash": 2000.0,
+      "reward_reputation": 12.0,
+      "reward_knowledge": {"operations": 40, "financial_management": 25}
+    },
+    {
+      "chapter": 8,
+      "id": "ch8_innovation",
+      "title": "Chapter 8 — Innovation",
+      "subtitle": "Partner with Catalyst R&D Center to launch an innovative offering with strong PMF.",
+      "domain": "market_research",
+      "briefing": "Visit Silicon Pier & Catalyst R&D Center to unlock an R&D innovation upgrade, run a Hypothesis Experiment on your Strategy Board, and verify Product-Market Fit >= 70%.",
+      "objectives": [
+        {"id": "rd_upgrade", "text": "Research & apply a CORE R&D innovation upgrade", "type": "flag_set", "target": "rd_upgrade_applied", "required": 1},
+        {"id": "experiment_logged", "text": "Complete at least 2 verified Strategy Board experiments", "type": "experiments_completed_min", "required": 2},
+        {"id": "pmf_achieved", "text": "Achieve Product-Market Fit (PMF) score >= 70% on a venture", "type": "pmf_min", "required": 70.0}
+      ],
+      "reward_cash": 2500.0,
+      "reward_reputation": 14.0,
+      "reward_knowledge": {"market_research": 40, "value_proposition": 25}
+    },
+    {
+      "chapter": 9,
+      "id": "ch9_expansion",
+      "title": "Chapter 9 — Expansion",
+      "subtitle": "Expand across multiple districts, forge strategic alliances, or enter Port Aurelia trade.",
+      "domain": "advanced_entrepreneurship",
+      "briefing": "Grow from a single-site operator into a multi-district enterprise! Own >= 2 active businesses in different districts and sign a Strategic Partnership or Port Aurelia Trade Contract.",
+      "objectives": [
+        {"id": "multi_business", "text": "Operate at least 2 active businesses across distinct districts", "type": "distinct_districts_min", "required": 2},
+        {"id": "strategic_alliance", "text": "Form a Strategic Partnership or Port Aurelia Trade Contract", "type": "flag_set", "target": "strategic_partnership_active", "required": 1},
+        {"id": "expansion_net_worth", "text": "Reach $14,000 in total enterprise net worth", "type": "net_worth_min", "required": 14000.0}
+      ],
+      "reward_cash": 3500.0,
+      "reward_reputation": 15.0,
+      "reward_knowledge": {"advanced_entrepreneurship": 45, "business_models": 25}
+    },
+    {
+      "chapter": 10,
+      "id": "ch10_entrepreneurial_legacy",
+      "title": "Chapter 10 — The Entrepreneurial Legacy",
+      "subtitle": "Present at the Grand Meridian Expo with a sustainable, high-impact enterprise.",
+      "domain": "advanced_entrepreneurship",
+      "briefing": "The Runway City Grand Expo awaits! Demonstrate holistic mastery across financials, customer satisfaction, sustainability, community impact, and curriculum knowledge, then speak with Mayor & Expo Chair at Grand Meridian.",
+      "objectives": [
+        {"id": "legacy_sustainability", "text": "Achieve Sustainability score >= 65% and Community Impact >= 65%", "type": "sustainability_and_community_min", "required": 65.0},
+        {"id": "legacy_knowledge", "text": "Reach average Curriculum Mastery >= 60% across domains", "type": "avg_knowledge_min", "required": 60.0},
+        {"id": "legacy_net_worth", "text": "Reach $22,000 net worth with Reputation >= 70%", "type": "legacy_threshold", "required": 22000.0},
+        {"id": "expo_keynote", "text": "Deliver your Grand Expo Legacy Presentation at Grand Meridian", "type": "flag_set", "target": "expo_presented", "required": 1}
+      ],
+      "reward_cash": 10000.0,
+      "reward_reputation": 25.0,
+      "reward_knowledge": {"advanced_entrepreneurship": 40, "leadership": 25}
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "schema_version": "1.0.0",
+  "industries": [
+    {
+      "id": "agriculture",
+      "name": "Agriculture & Urban Farming",
+      "startup_cost": 450.0,
+      "daily_overhead": 35.0,
+      "recommended_districts": ["sunvalley_farms", "harborfront_market"],
+      "primary_segments": ["households", "hospitality_buyers"],
+      "competitive_intensity": 0.45,
+      "capital_intensity": "low",
+      "sustainability_impact": 18,
+      "description": "Cultivate and distribute fresh local produce. Low capital barrier, perishable inventory risk, strong seasonal swings."
+    },
+    {
+      "id": "retail",
+      "name": "Community Retail",
+      "startup_cost": 600.0,
+      "daily_overhead": 50.0,
+      "recommended_districts": ["harborfront_market", "meridian_plaza", "oakwood_commons"],
+      "primary_segments": ["households", "students"],
+      "competitive_intensity": 0.70,
+      "capital_intensity": "low",
+      "sustainability_impact": 6,
+      "description": "High-visibility consumer storefronts. Sensitive to location foot traffic, pricing, and rival differentiation."
+    },
+    {
+      "id": "media",
+      "name": "Media & Communications",
+      "startup_cost": 550.0,
+      "daily_overhead": 40.0,
+      "recommended_districts": ["meridian_plaza", "silicon_pier"],
+      "primary_segments": ["small_businesses", "creative_professionals"],
+      "competitive_intensity": 0.55,
+      "capital_intensity": "low",
+      "sustainability_impact": 12,
+      "description": "Local digital media, newsletters, and brand storytelling campaigns with strong network-effect upside."
+    },
+    {
+      "id": "technology",
+      "name": "Technology & Software",
+      "startup_cost": 900.0,
+      "daily_overhead": 65.0,
+      "recommended_districts": ["silicon_pier", "venture_hub"],
+      "primary_segments": ["small_businesses", "hospitality_buyers"],
+      "competitive_intensity": 0.65,
+      "capital_intensity": "medium",
+      "sustainability_impact": 15,
+      "description": "Build recurring-revenue SaaS tools. High upfront R&D, near-zero marginal cost, high multiplier potential."
+    },
+    {
+      "id": "manufacturing",
+      "name": "Clean Manufacturing",
+      "startup_cost": 1600.0,
+      "daily_overhead": 110.0,
+      "recommended_districts": ["ironworks_industrial"],
+      "primary_segments": ["small_businesses", "industrial_buyers"],
+      "competitive_intensity": 0.50,
+      "capital_intensity": "high",
+      "sustainability_impact": 14,
+      "description": "Transform raw feedstocks into modular packaging and parts. Requires steady supply procurement and economies of scale."
+    },
+    {
+      "id": "transportation",
+      "name": "Urban Transportation",
+      "startup_cost": 1100.0,
+      "daily_overhead": 75.0,
+      "recommended_districts": ["transit_hub", "port_aurelia"],
+      "primary_segments": ["small_businesses", "households"],
+      "competitive_intensity": 0.55,
+      "capital_intensity": "medium",
+      "sustainability_impact": 16,
+      "description": "Electric cargo delivery and commuter shuttles connecting producers with neighborhoods."
+    },
+    {
+      "id": "hospitality",
+      "name": "Hospitality & Co-Work",
+      "startup_cost": 750.0,
+      "daily_overhead": 60.0,
+      "recommended_districts": ["oakwood_commons", "meridian_plaza", "polytech_campus"],
+      "primary_segments": ["students", "creative_professionals", "health_commuters"],
+      "competitive_intensity": 0.68,
+      "capital_intensity": "low",
+      "sustainability_impact": 8,
+      "description": "Neighborhood cafes and co-working lounges driven by repeat loyalty, ambiance, and location convenience."
+    },
+    {
+      "id": "education",
+      "name": "Applied Education",
+      "startup_cost": 650.0,
+      "daily_overhead": 45.0,
+      "recommended_districts": ["polytech_campus", "venture_hub"],
+      "primary_segments": ["students", "creative_professionals"],
+      "competitive_intensity": 0.40,
+      "capital_intensity": "low",
+      "sustainability_impact": 16,
+      "description": "Workshops and vocational bootcamps that raise city skill levels while generating recurring tuition."
+    },
+    {
+      "id": "construction",
+      "name": "Modular Construction",
+      "startup_cost": 1800.0,
+      "daily_overhead": 120.0,
+      "recommended_districts": ["ironworks_industrial", "meridian_plaza"],
+      "primary_segments": ["small_businesses", "industrial_buyers"],
+      "competitive_intensity": 0.45,
+      "capital_intensity": "high",
+      "sustainability_impact": 11,
+      "description": "Prefabricated pop-up kiosks and green retrofits. High ticket values with seasonal demand."
+    },
+    {
+      "id": "renewable_energy",
+      "name": "Renewable Energy",
+      "startup_cost": 1900.0,
+      "daily_overhead": 125.0,
+      "recommended_districts": ["silicon_pier", "sunvalley_farms", "ironworks_industrial"],
+      "primary_segments": ["households", "small_businesses", "industrial_buyers"],
+      "competitive_intensity": 0.35,
+      "capital_intensity": "high",
+      "sustainability_impact": 26,
+      "description": "Clean micro-solar installations eligible for City Hall green rebates and high sustainability dividends."
+    },
+    {
+      "id": "logistics",
+      "name": "Smart Logistics & Cold-Chain",
+      "startup_cost": 1400.0,
+      "daily_overhead": 95.0,
+      "recommended_districts": ["port_aurelia", "ironworks_industrial", "transit_hub"],
+      "primary_segments": ["hospitality_buyers", "industrial_buyers"],
+      "competitive_intensity": 0.48,
+      "capital_intensity": "medium",
+      "sustainability_impact": 13,
+      "description": "Warehousing, cold-chain pallets, and port freight integration reducing city-wide spoilage."
+    },
+    {
+      "id": "professional_services",
+      "name": "Professional Advisory",
+      "startup_cost": 500.0,
+      "daily_overhead": 35.0,
+      "recommended_districts": ["venture_hub", "meridian_plaza"],
+      "primary_segments": ["small_businesses", "industrial_buyers"],
+      "competitive_intensity": 0.50,
+      "capital_intensity": "low",
+      "sustainability_impact": 14,
+      "description": "High-margin B2B financial, brand, and strategy retainers anchored in founder reputation and trust."
+    },
+    {
+      "id": "resource_processing",
+      "name": "Simulated Mining & Urban-Ore Processing",
+      "startup_cost": 2100.0,
+      "daily_overhead": 140.0,
+      "recommended_districts": ["quarry_ridge", "ironworks_industrial"],
+      "primary_segments": ["industrial_buyers"],
+      "competitive_intensity": 0.38,
+      "capital_intensity": "high",
+      "sustainability_impact": 10,
+      "description": "Abstract, safe mineral and urban-ore recycling facility converting raw materials into clean industrial feedstocks."
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0.0",
+  "project": "Runway City — From Zero to Empire",
+  "disclaimer": "Educational simulation synthesizing public entrepreneurship research from Harvard Innovation Labs, MIT Disciplined Entrepreneurship, Y Combinator Startup School, and Stanford eCorner. No affiliation or endorsement is implied.",
+  "principles": [
+    {
+      "id": "PRIN_CUST_DISCOVERY",
+      "domain": "Entrepreneurship Fundamentals",
+      "title": "Customer Discovery Before Building",
+      "sources": ["HIL-G01", "MIT-01", "STN-01", "YC-01"],
+      "consensus_level": "core_consensus",
+      "learning_objective": "Verify whether a customer problem is urgent, unavoidable, and underserved before committing major capital.",
+      "proposed_mechanic": "Interviewing NPCs with open-ended problem questions uncovers true demand weights and willingness to pay; launching without discovery triggers weak initial demand and diagnostic alerts.",
+      "implementation_status": "implemented",
+      "assessment_method": "Compare demand conversion and customer feedback scores before vs. after discovery interviews and hypothesis revisions.",
+      "rule_ids": ["RULE_NO_DISCOVERY_DEMAND_PENALTY", "RULE_DISCOVERY_VALIDATED_BOOST"]
+    },
+    {
+      "id": "PRIN_GAIN_PAIN_RATIO",
+      "domain": "Value Proposition",
+      "title": "Gain-to-Pain Ratio & Switching Inertia",
+      "sources": ["HIL-V01", "MIT-01"],
+      "consensus_level": "core_consensus",
+      "learning_objective": "Design products whose perceived benefit outweighs customer switching friction and price.",
+      "proposed_mechanic": "NPC purchasing utility computes gain_to_pain = (pain_relief * quality_fit) / (price_friction + switching_inertia). Below threshold, NPCs stick to existing substitutes.",
+      "implementation_status": "implemented",
+      "assessment_method": "Player adjusts product quality, feature focus, and pricing until target segment conversion exceeds 35%.",
+      "rule_ids": ["RULE_WEAK_VALUE_PROP_INERTIA"]
+    },
+    {
+      "id": "PRIN_MVS_BEACHHEAD",
+      "domain": "Market Research",
+      "title": "Minimum Viable Segment (Beachhead Focus)",
+      "sources": ["HIL-V01", "HIL-V05", "MIT-01"],
+      "consensus_level": "core_consensus",
+      "learning_objective": "Target a specific, uniform customer segment first rather than marketing generically to everyone.",
+      "proposed_mechanic": "Selecting 1-2 focused target segments multiplies marketing funnel efficiency and word-of-mouth referrals; spreading thin dilutes acquisition spend.",
+      "implementation_status": "implemented",
+      "assessment_method": "Player selects a beachhead segment on the Strategy Board and achieves >= 50% segment penetration before expanding.",
+      "rule_ids": ["RULE_BEACHHEAD_FOCUS_EFFICIENCY", "RULE_UNFOCUSED_MARKETING_DILUTION"]
+    },
+    {
+      "id": "PRIN_MVP_EXPERIMENTATION",
+      "domain": "Market Research",
+      "title": "Low-Cost MVP & Falsifiable Hypotheses",
+      "sources": ["HIL-V07", "HIL-G03", "YC-01", "STN-01"],
+      "consensus_level": "core_consensus",
+      "learning_objective": "Test risky assumptions with minimal capital before leasing large facilities or overbuilding inventory.",
+      "proposed_mechanic": "Harborfront Market MVP stall tests demand at 15% of normal commercial lease cost; Strategy Board logs hypothesis vs. observed sales.",
+      "implementation_status": "implemented",
+      "assessment_method": "Complete an MVP experiment, compare predicted vs. actual revenue, and either iterate or pivot based on evidence.",
+      "rule_ids": ["RULE_MVP_LOW_BURN_LEARNING", "RULE_PREMATURE_SCALING_PENALTY"]
+    },
+    {
+      "id": "PRIN_CORE_LEVERS_MULTIPLIERS",
+      "domain": "Business Models",
+      "title": "CORE Differentiation, Levers & Multipliers",
+      "sources": ["HIL-V02", "HIL-V05"],
+      "consensus_level": "framework_model",
+      "learning_objective": "Protect CORE capabilities while using Levers (reduce cost/time) and Multipliers (expand reach/revenue/upsell) to scale.",
+      "proposed_mechanic": "Each business unlocks CORE R&D upgrades, operational Levers (automation, bulk sourcing, tech stack), and revenue Multipliers (subscriptions, tiered pricing, partner channels).",
+      "implementation_status": "implemented",
+      "assessment_method": "Configure at least one Lever and one Multiplier alongside CORE differentiation in Chapter 6 to grow margin and recurring revenue.",
+      "rule_ids": ["RULE_CORE_LEVER_SYNERGY"]
+    },
+    {
+      "id": "PRIN_UNIT_ECONOMICS_LTVCAC",
+      "domain": "Financial Management",
+      "title": "Unit Economics, LTV:CAC >= 3x & Runway",
+      "sources": ["HIL-V02", "YC-01"],
+      "consensus_level": "core_consensus",
+      "learning_objective": "Ensure customer lifetime value exceeds acquisition cost by a healthy margin and monitor cash runway.",
+      "proposed_mechanic": "BusinessEngine computes gross margin, break-even units, CAC, LTV, and Runway Days; spending ads with LTV < CAC triggers cash-drain warnings and delayed solvency stress.",
+      "implementation_status": "implemented",
+      "assessment_method": "Maintain positive contribution margin, achieve LTV >= 3x CAC, and avoid negative working capital during Chapter 3 & 7.",
+      "rule_ids": ["RULE_NEGATIVE_UNIT_ECONOMICS_DRAIN", "RULE_WORKING_CAPITAL_CRUNCH"]
+    },
+    {
+      "id": "PRIN_COMPETITIVE_POSITIONING",
+      "domain": "Marketing and Sales",
+      "title": "Differentiation vs. Destructive Price Wars",
+      "sources": ["HIL-V03", "HIL-V04"],
+      "consensus_level": "core_consensus",
+      "learning_objective": "Respond to new competitors via differentiation, service quality, or niche positioning instead of margin-destroying price cuts alone.",
+      "proposed_mechanic": "When rival businesses enter in Chapter 4, pure price-matching crushes profit margins unless cost structure supports cost leadership; quality/brand/niche strategies preserve margin.",
+      "implementation_status": "implemented",
+      "assessment_method": "Survive rival entry in Chapter 4 with positive net margin using either validated cost-leadership scale or quality/niche differentiation.",
+      "rule_ids": ["RULE_COMMODITY_PRICE_WAR_EROSION", "RULE_DIFFERENTIATED_MOAT_RETENTION"]
+    },
+    {
+      "id": "PRIN_OPERATIONS_SUPPLY",
+      "domain": "Operations",
+      "title": "Inventory Discipline, Supply Chains & Quality",
+      "sources": ["HIL-G06", "MIT-01"],
+      "consensus_level": "core_consensus",
+      "learning_objective": "Balance inventory buffers against holding costs, supplier reliability, and quality consistency.",
+      "proposed_mechanic": "Over-ordering ties up working capital and risks spoilage/obsolescence; under-ordering causes stockouts and reputation decay; supplier contracts trade unit price for reliability.",
+      "implementation_status": "implemented",
+      "assessment_method": "Navigate Chapter 7 supply disruption by diversifying suppliers and maintaining <10% stockout rate.",
+      "rule_ids": ["RULE_STOCKOUT_REPUTATION_DECAY", "RULE_OVERSTOCK_CASH_LOCKUP"]
+    },
+    {
+      "id": "PRIN_TEAM_LEADERSHIP",
+      "domain": "Leadership",
+      "title": "Team Alignment, Fair Welfare & Delegation",
+      "sources": ["HIL-G05"],
+      "consensus_level": "core_consensus",
+      "learning_objective": "Build productive teams through fair wages, clear role delegation, training, and constructive conflict resolution.",
+      "proposed_mechanic": "Employees have morale, fatigue, and skill stats. Underpaying or overworking reduces output quality and causes resignations; fair welfare and delegation unlock multi-shift scaling.",
+      "implementation_status": "implemented",
+      "assessment_method": "Hire and retain >= 2 staff in Chapter 5 with morale >= 70% while resolving operational conflicts.",
+      "rule_ids": ["RULE_LOW_MORALE_QUALITY_DROP", "RULE_DELEGATION_CAPACITY_MULTIPLIER"]
+    },
+    {
+      "id": "PRIN_SUSTAINABLE_LEGACY",
+      "domain": "Advanced Entrepreneurship",
+      "title": "Strategic Expansion, Trade & Triple-Bottom-Line Resilience",
+      "sources": ["HIL-G06", "HIL-G07", "STN-01", "MIT-01"],
+      "consensus_level": "strategic_synthesis",
+      "learning_objective": "Scale across districts and export markets while balancing profitability, employee welfare, sustainability, and community trust.",
+      "proposed_mechanic": "Port Aurelia contracts, R&D partnerships, and City Hall green grants reward sustainable operations and strategic alliances while penalizing short-term extractive shortcuts.",
+      "implementation_status": "implemented",
+      "assessment_method": "Complete Chapter 10 Grand Expo with balanced scores across Wealth, Resilience, Customer Satisfaction, Welfare, Sustainability, and Community Impact.",
+      "rule_ids": ["RULE_SUSTAINABILITY_BRAND_DIVIDEND", "RULE_EXTRACTIVE_BACKLASH"]
+    }
+  ]
+}
