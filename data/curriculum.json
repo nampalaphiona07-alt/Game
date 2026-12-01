@@ -1,0 +1,143 @@
+{
+  "schema_version": "1.0.0",
+  "domains": [
+    {
+      "id": "fundamentals",
+      "name": "Entrepreneurship Fundamentals",
+      "topics": ["Opportunity Recognition", "Problem Identification", "Customer Needs", "Ideation & Risk", "Decision-Making Under Uncertainty"],
+      "required_mastery": 100,
+      "reference_cards": [
+        {
+          "title": "Come Up with a Startup Idea & Customer Discovery",
+          "source": "Harvard Innovation Labs",
+          "url": "https://innovationlabs.harvard.edu/how-to/come-up-with-a-startup-idea",
+          "summary": "Ideas emerge from observing real friction and unmet customer problems rather than inventing in isolation."
+        },
+        {
+          "title": "Disciplined Entrepreneurship: Problem First",
+          "source": "MIT Martin Trust Center",
+          "url": "https://www.d-eship.com/articles/author/aulet/",
+          "summary": "Fall in love with the customer's problem, not your initial solution (avoiding the IKEA effect)."
+        }
+      ]
+    },
+    {
+      "id": "value_proposition",
+      "name": "Value Proposition",
+      "topics": ["Gain-to-Pain Ratio", "User vs. Customer", "Minimum Viable Segment", "Positioning", "Competitive Advantage"],
+      "required_mastery": 100,
+      "reference_cards": [
+        {
+          "title": "Value Props: Create a Product People Will Actually Buy",
+          "source": "Harvard Innovation Labs (YouTube)",
+          "url": "https://www.youtube.com/watch?v=q8d9uuO1Cf4",
+          "summary": "Use the FOR USE filter (Unworkable, Unavoidable, Urgent, Underserved) and build a decisive gain-to-pain ratio."
+        }
+      ]
+    },
+    {
+      "id": "business_models",
+      "name": "Business Models",
+      "topics": ["CORE, Levers & Multipliers", "Value Capture", "Revenue Models", "Recurring Revenue", "Network Effects", "Economies of Scale"],
+      "required_mastery": 100,
+      "reference_cards": [
+        {
+          "title": "Startup Secrets: Business Model (CORE, Levers & Multipliers)",
+          "source": "Harvard Innovation Labs",
+          "url": "https://www.youtube.com/watch?v=rqi-n0hA4uo",
+          "summary": "Focus resources on CORE differentiation while applying Levers to lower costs/time and Multipliers to scale reach and upsell."
+        }
+      ]
+    },
+    {
+      "id": "market_research",
+      "name": "Market Research & MVP",
+      "topics": ["Demand Assessment", "Competitor Intelligence", "Market Sizing", "Customer Interviews", "MVPs", "Product-Market Fit"],
+      "required_mastery": 100,
+      "reference_cards": [
+        {
+          "title": "Customer Discovery 101 & Validate Customer Demand",
+          "source": "Harvard Innovation Labs",
+          "url": "https://innovationlabs.harvard.edu/how-to/customer-discovery-101",
+          "summary": "Test assumptions with real prospects and low-cost MVPs before committing fixed capital."
+        },
+        {
+          "title": "Lean Principles & Hypothesis Testing",
+          "source": "Stanford eCorner / STVP",
+          "url": "https://stvp.stanford.edu/articles/chapter-3-vision-business-model/",
+          "summary": "Treat business beliefs as falsifiable hypotheses tested through measurable market experiments."
+        }
+      ]
+    },
+    {
+      "id": "financial_management",
+      "name": "Financial Management",
+      "topics": ["Revenue & Expenses", "P&L & Cash Flow", "Working Capital", "Break-Even Analysis", "Unit Economics (LTV/CAC)", "Runway"],
+      "required_mastery": 100,
+      "reference_cards": [
+        {
+          "title": "Consumer Startup Metrics: Unit Economics, LTV & CAC",
+          "source": "Y Combinator Startup School",
+          "url": "https://www.classcentral.com/course/youtube-consumer-startup-metrics-startup-school-489380",
+          "summary": "Monitor unit contribution margin, LTV vs. CAC, organic vs. paid growth, and net cash runway."
+        }
+      ]
+    },
+    {
+      "id": "marketing_sales",
+      "name": "Marketing & Sales",
+      "topics": ["Branding", "Advertising", "Sales Funnels", "Pricing Strategy", "Distribution", "Negotiation", "Retention & Referrals"],
+      "required_mastery": 100,
+      "reference_cards": [
+        {
+          "title": "B2B Sales & Go-To-Market Strategy",
+          "source": "Harvard Innovation Labs",
+          "url": "https://innovationlabs.harvard.edu/how-to/b2b-sales-finding-product-market-fit",
+          "summary": "Align brand positioning with sales funnels and use early customer conversations to sharpen value delivery."
+        }
+      ]
+    },
+    {
+      "id": "operations",
+      "name": "Operations & Supply Chain",
+      "topics": ["Production", "Inventory Control", "Procurement", "Supply Chains", "Logistics", "Quality Management", "Automation"],
+      "required_mastery": 100,
+      "reference_cards": [
+        {
+          "title": "Ready to Scale? Operational Readiness Questions",
+          "source": "Harvard Innovation Labs",
+          "url": "https://innovationlabs.harvard.edu/how-to/essential-questions-every-founder-should-ask",
+          "summary": "Ensure supply reliability, quality consistency, and working-capital turnover before scaling volume."
+        }
+      ]
+    },
+    {
+      "id": "leadership",
+      "name": "Leadership & Team Dynamics",
+      "topics": ["Team Building", "Recruitment", "Delegation", "Culture", "Conflict Resolution", "Employee Welfare"],
+      "required_mastery": 100,
+      "reference_cards": [
+        {
+          "title": "Build a Strong Startup Team & Co-Founder Alignment",
+          "source": "Harvard Innovation Labs",
+          "url": "https://innovationlabs.harvard.edu/how-to/how-to-build-a-strong-startup-team",
+          "summary": "Hire for complementary strengths, delegate clearly, protect team morale, and resolve conflicts early."
+        }
+      ]
+    },
+    {
+      "id": "advanced_entrepreneurship",
+      "name": "Advanced Strategy, Trade & Legacy",
+      "topics": ["Funding & Equity", "Multi-District Expansion", "Strategic Partnerships", "International Trade", "Restructuring", "Social & Sustainable Impact"],
+      "required_mastery": 100,
+      "reference_cards": [
+        {
+          "title": "Fundraise From Angel Investors & Pitch Storytelling",
+          "source": "Harvard Innovation Labs",
+          "url": "https://innovationlabs.harvard.edu/how-to/fundraise-from-angel-investors",
+          "summary": "Prepare clean financials, clear traction evidence, and fair ownership terms while building lasting social value."
+        }
+      ]
+    }
+  ]
+}

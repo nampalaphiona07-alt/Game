@@ -1,0 +1,210 @@
+{
+  "schema_version": "1.0.0",
+  "rules": [
+    {
+      "id": "RULE_NO_DISCOVERY_DEMAND_PENALTY",
+      "principle_id": "PRIN_CUST_DISCOVERY",
+      "category": "customer_discovery",
+      "condition": "launch_without_discovery",
+      "demand_multiplier": 0.48,
+      "satisfaction_delta": -12.0,
+      "delay_days": 0,
+      "title": "Unvalidated Launch Demand Gap",
+      "attempted_template": "Launched {business_name} ({good_name}) directly into {district_name} before completing customer discovery interviews.",
+      "outcome_template": "Initial conversion fell to {conversion_pct}% — less than half of baseline potential.",
+      "factors": [
+        "Zero verified customer pain points recorded for the target segment.",
+        "Assumed product features rather than validating willingness to pay."
+      ],
+      "relevant_principle": "Customer Discovery Before Building (Harvard i-lab / MIT Disciplined Entrepreneurship)",
+      "alternatives": [
+        "Conduct 3+ open-ended interviews with target NPCs before investing further.",
+        "Use the Strategy Board to map User vs. Payer pain points and test a low-cost MVP."
+      ]
+    },
+    {
+      "id": "RULE_DISCOVERY_VALIDATED_BOOST",
+      "principle_id": "PRIN_CUST_DISCOVERY",
+      "category": "customer_discovery",
+      "condition": "discovery_validated_launch",
+      "demand_multiplier": 1.28,
+      "satisfaction_delta": 6.0,
+      "delay_days": 0,
+      "title": "Evidence-Backed Launch Traction",
+      "attempted_template": "Launched {business_name} after validating segment pain points via customer interviews and Strategy Board hypotheses.",
+      "outcome_template": "Strong early traction ({conversion_pct}% conversion) with organic word-of-mouth referrals.",
+      "factors": [
+        "Product directly targets a verified urgent/underserved customer pain.",
+        "Pricing aligns with observed willingness to pay."
+      ],
+      "relevant_principle": "Problem-Solution Fit & Gain-to-Pain Alignment (Harvard i-lab Value Props)",
+      "alternatives": [
+        "Track repeat purchase rate to confirm genuine Product-Market Fit.",
+        "Avoid expanding too broadly until this beachhead segment is saturated."
+      ]
+    },
+    {
+      "id": "RULE_WEAK_VALUE_PROP_INERTIA",
+      "principle_id": "PRIN_GAIN_PAIN_RATIO",
+      "category": "value_proposition",
+      "condition": "low_gain_to_pain_ratio",
+      "demand_multiplier": 0.62,
+      "satisfaction_delta": -8.0,
+      "delay_days": 1,
+      "title": "Customer Switching Inertia",
+      "attempted_template": "Priced {good_name} at ${price} with quality {quality}/100 against existing substitutes.",
+      "outcome_template": "Prospects acknowledged the offer but declined to switch (Gain-to-Pain ratio {gain_pain_ratio}).",
+      "factors": [
+        "Perceived benefit did not exceed price friction plus habit inertia.",
+        "Customers default to 'good enough' alternatives unless gain-to-pain is decisive."
+      ],
+      "relevant_principle": "Gain-to-Pain Ratio & Overcoming Inertia (Harvard i-lab Value Props)",
+      "alternatives": [
+        "Increase quality/feature fit for a narrower high-pain segment.",
+        "Lower entry friction with an introductory trial or bundled service."
+      ]
+    },
+    {
+      "id": "RULE_BEACHHEAD_FOCUS_EFFICIENCY",
+      "principle_id": "PRIN_MVS_BEACHHEAD",
+      "category": "segmentation",
+      "condition": "focused_beachhead_segment",
+      "marketing_efficiency_multiplier": 1.40,
+      "referral_bonus": 0.12,
+      "delay_days": 0,
+      "title": "Minimum Viable Segment Dominance",
+      "attempted_template": "Focused {business_name} marketing and product design on 1–2 beachhead segments.",
+      "outcome_template": "Acquisition cost dropped by ~28% and peer referrals accelerated organically.",
+      "factors": [
+        "Shared customer needs allow one clear message and product spec.",
+        "Satisfied early adopters refer peers inside the same community."
+      ],
+      "relevant_principle": "Minimum Viable Segment / Beachhead Strategy (Harvard i-lab & MIT 24 Steps)",
+      "alternatives": [
+        "Once beachhead retention stabilizes, test an adjacent secondary segment."
+      ]
+    },
+    {
+      "id": "RULE_PREMATURE_SCALING_PENALTY",
+      "principle_id": "PRIN_MVP_EXPERIMENTATION",
+      "category": "scaling",
+      "condition": "premature_high_overhead",
+      "cost_multiplier": 1.35,
+      "cash_warning": true,
+      "delay_days": 2,
+      "title": "Premature Scaling Burn Spike",
+      "attempted_template": "Committed heavy fixed overhead or aggressive ad spend before achieving Product-Market Fit.",
+      "outcome_template": "Fixed burn outpaced validated recurring demand, compressing cash runway to {runway_days} days.",
+      "factors": [
+        "Paid acquisition before strong retention leaks cash (high CAC, low LTV).",
+        "High fixed rent locks capital regardless of daily volume."
+      ],
+      "relevant_principle": "Validate PMF Before Scaling & Default Alive (Y Combinator / Harvard i-lab)",
+      "alternatives": [
+        "Pause paid ads until repeat customer satisfaction exceeds 65%.",
+        "Downsize overhead or switch to lean modular/pop-up operations."
+      ]
+    },
+    {
+      "id": "RULE_NEGATIVE_UNIT_ECONOMICS_DRAIN",
+      "principle_id": "PRIN_UNIT_ECONOMICS_LTVCAC",
+      "category": "unit_economics",
+      "condition": "ltv_below_cac",
+      "cash_warning": true,
+      "delay_days": 1,
+      "title": "Unsustainable Unit Economics (LTV < CAC)",
+      "attempted_template": "Operated {business_name} with Customer Acquisition Cost (${cac}) exceeding Customer Lifetime Value (${ltv}).",
+      "outcome_template": "Every new customer acquired at a net unit loss accelerated cash burn.",
+      "factors": [
+        "Gross margin or repeat frequency is too low relative to ad spend.",
+        "Healthy sustainable ventures generally target LTV >= 3x CAC."
+      ],
+      "relevant_principle": "Unit Economics & LTV:CAC Ratio (Harvard i-lab Business Model / YC Startup School)",
+      "alternatives": [
+        "Shift acquisition toward organic referrals or partner channels (Levers).",
+        "Introduce recurring passes/bundles (Multipliers) to raise LTV."
+      ]
+    },
+    {
+      "id": "RULE_COMMODITY_PRICE_WAR_EROSION",
+      "principle_id": "PRIN_COMPETITIVE_POSITIONING",
+      "category": "competition",
+      "condition": "undifferentiated_price_cut",
+      "margin_erosion": 0.25,
+      "delay_days": 1,
+      "title": "Commodity Price-War Margin Squeeze",
+      "attempted_template": "Matched rival discounts without cost-leadership scale or product differentiation.",
+      "outcome_template": "Unit volume rose briefly while gross margin collapsed, leaving less cash for quality and payroll.",
+      "factors": [
+        "Rivals with larger scale can absorb thinner margins longer.",
+        "Competing solely on price commoditizes brand reputation."
+      ],
+      "relevant_principle": "Unfair Competitive Advantage & Differentiation (Harvard i-lab Startup Secrets)",
+      "alternatives": [
+        "Invest in CORE differentiation (quality, convenience, sustainability).",
+        "Alternatively, build genuine cost leadership via wholesale levers and automation."
+      ]
+    },
+    {
+      "id": "RULE_CORE_LEVER_SYNERGY",
+      "principle_id": "PRIN_CORE_LEVERS_MULTIPLIERS",
+      "category": "business_model",
+      "condition": "core_lever_multiplier_active",
+      "demand_multiplier": 1.22,
+      "cost_multiplier": 0.84,
+      "delay_days": 0,
+      "title": "CORE + Lever + Multiplier Compounding",
+      "attempted_template": "Combined CORE product investment with an operational Lever and a revenue Multiplier.",
+      "outcome_template": "Operating costs fell 16% while recurring customer value expanded.",
+      "factors": [
+        "CORE focus concentrates R&D where customers feel the highest value.",
+        "Levers lower delivery cost; Multipliers expand reach and upsell."
+      ],
+      "relevant_principle": "CORE, Levers & Multipliers Framework (Michael Skok, Harvard i-lab)",
+      "alternatives": [
+        "Layer strategic B2B partnerships to unlock 1+1>2 distribution."
+      ]
+    },
+    {
+      "id": "RULE_LOW_MORALE_QUALITY_DROP",
+      "principle_id": "PRIN_TEAM_LEADERSHIP",
+      "category": "leadership",
+      "condition": "underpaid_overworked_team",
+      "quality_penalty": 14.0,
+      "turnover_risk": 0.35,
+      "delay_days": 2,
+      "title": "Team Burnout & Quality Drift",
+      "attempted_template": "Maintained below-market wages or neglected team conflicts while increasing workload.",
+      "outcome_template": "Staff morale dropped, causing product defects, slower service, and resignation risk.",
+      "factors": [
+        "Employee welfare directly drives execution quality and customer trust.",
+        "Replacing churned staff wastes training time and disrupts operations."
+      ],
+      "relevant_principle": "Building Strong Teams & Culture (Harvard i-lab Team Dynamics)",
+      "alternatives": [
+        "Raise wages to living/competitive benchmark and delegate clear roles.",
+        "Resolve interpersonal or workflow bottlenecks via coaching."
+      ]
+    },
+    {
+      "id": "RULE_EXTRACTIVE_BACKLASH",
+      "principle_id": "PRIN_SUSTAINABLE_LEGACY",
+      "category": "sustainability",
+      "condition": "low_sustainability_or_exploitation",
+      "reputation_delta": -10.0,
+      "delay_days": 3,
+      "title": "Community & Sustainability Backlash",
+      "attempted_template": "Prioritized short-term extraction at the expense of environmental standards and community trust.",
+      "outcome_template": "Civic reputation declined, green rebates were suspended, and socially conscious buyers walked away.",
+      "factors": [
+        "Delayed reputational feedback erodes long-term customer loyalty.",
+        "City institutions favor resilient, community-positive enterprises."
+      ],
+      "relevant_principle": "Sustainable Entrepreneurship & Long-Term Value (Harvard i-lab / Stanford STVP)",
+      "alternatives": [
+        "Adopt clean packaging, renewable energy, or fair-wage commitments.",
+        "Partner with local suppliers for shared community prosperity."
+      ]
+    }
+  ]
+}

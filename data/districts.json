@@ -1,0 +1,164 @@
+{
+  "schema_version": "1.0.0",
+  "districts": [
+    {
+      "id": "oakwood_commons",
+      "name": "Oakwood Commons (Residential)",
+      "type": "residential",
+      "center": [-70.0, 0.0, -70.0],
+      "size": [70.0, 70.0],
+      "color": [0.46, 0.72, 0.56],
+      "foot_traffic": 0.75,
+      "rent_multiplier": 0.85,
+      "dominant_segments": ["households", "health_commuters"],
+      "gameplay_purpose": "Player home apartment, household customer interviews, neighborhood essentials & co-work demand.",
+      "buildings": [
+        {"id": "bldg_player_loft", "name": "Oakwood Starter Loft", "pos": [-80.0, 0.0, -82.0], "size": [12, 8, 12], "purpose": "home_rest_save", "interior_id": "int_loft"},
+        {"id": "bldg_oakwood_apartments", "name": "Oakwood Townhomes", "pos": [-56.0, 0.0, -64.0], "size": [14, 11, 14], "purpose": "customer_discovery", "interior_id": ""}
+      ]
+    },
+    {
+      "id": "harborfront_market",
+      "name": "Harborfront Open Market",
+      "type": "local_market",
+      "center": [0.0, 0.0, -70.0],
+      "size": [70.0, 70.0],
+      "color": [0.92, 0.66, 0.34],
+      "foot_traffic": 1.15,
+      "rent_multiplier": 0.45,
+      "dominant_segments": ["households", "students", "hospitality_buyers"],
+      "gameplay_purpose": "Low-barrier MVP test stalls, customer discovery interviews, price-sensitive retail experiments.",
+      "buildings": [
+        {"id": "bldg_mvp_pavilion", "name": "Harborfront MVP Pavilion", "pos": [0.0, 0.0, -70.0], "size": [18, 6, 14], "purpose": "mvp_stall", "interior_id": "int_market_stall"}
+      ]
+    },
+    {
+      "id": "meridian_plaza",
+      "name": "Meridian Commercial Plaza & Mall",
+      "type": "commercial_shopping",
+      "center": [0.0, 0.0, 0.0],
+      "size": [75.0, 75.0],
+      "color": [0.35, 0.58, 0.86],
+      "foot_traffic": 1.45,
+      "rent_multiplier": 1.45,
+      "dominant_segments": ["households", "creative_professionals", "small_businesses"],
+      "gameplay_purpose": "High-traffic shopping center, flagship storefronts, offices, and major rival competitors.",
+      "buildings": [
+        {"id": "bldg_meridian_mall", "name": "Meridian Shopping Center", "pos": [-14.0, 0.0, -12.0], "size": [20, 14, 18], "purpose": "commercial_storefront", "interior_id": "int_storefront"},
+        {"id": "bldg_meridian_offices", "name": "Meridian Office Towers", "pos": [16.0, 0.0, 14.0], "size": [16, 22, 16], "purpose": "b2b_offices", "interior_id": "int_office"}
+      ]
+    },
+    {
+      "id": "venture_hub",
+      "name": "Civic Bank & Venture Development Hub",
+      "type": "financial_incubator",
+      "center": [72.0, 0.0, 0.0],
+      "size": [70.0, 70.0],
+      "color": [0.28, 0.45, 0.72],
+      "foot_traffic": 0.95,
+      "rent_multiplier": 1.15,
+      "dominant_segments": ["small_businesses", "creative_professionals"],
+      "gameplay_purpose": "Apex Civic Bank (loans/credit), Runway Venture Incubator (mentors & Strategy Board), and City Hall (licenses & green grants).",
+      "buildings": [
+        {"id": "bldg_civic_bank", "name": "Apex Civic Bank", "pos": [60.0, 0.0, -16.0], "size": [14, 14, 12], "purpose": "bank_finance", "interior_id": "int_bank"},
+        {"id": "bldg_venture_incubator", "name": "Runway Venture Incubator", "pos": [84.0, 0.0, -12.0], "size": [16, 12, 14], "purpose": "incubator_mentor", "interior_id": "int_incubator"},
+        {"id": "bldg_city_hall", "name": "City Hall & Enterprise Registry", "pos": [72.0, 0.0, 18.0], "size": [18, 15, 14], "purpose": "government_licensing", "interior_id": "int_city_hall"}
+      ]
+    },
+    {
+      "id": "polytech_campus",
+      "name": "Runway Polytech & Founders Park",
+      "type": "education_park",
+      "center": [-72.0, 0.0, 0.0],
+      "size": [70.0, 70.0],
+      "color": [0.38, 0.68, 0.48],
+      "foot_traffic": 1.10,
+      "rent_multiplier": 0.90,
+      "dominant_segments": ["students", "creative_professionals"],
+      "gameplay_purpose": "Recruit skilled staff, attend curriculum workshops, interview student customers, and recharge in Founders Park.",
+      "buildings": [
+        {"id": "bldg_polytech", "name": "Runway Polytech Campus", "pos": [-80.0, 0.0, 14.0], "size": [20, 12, 16], "purpose": "education_hiring", "interior_id": "int_campus"},
+        {"id": "bldg_founders_park", "name": "Founders Civic Park", "pos": [-56.0, 0.0, -12.0], "size": [18, 1, 18], "purpose": "park_networking", "interior_id": ""}
+      ]
+    },
+    {
+      "id": "silicon_pier",
+      "name": "Silicon Pier Tech Park & R&D Center",
+      "type": "tech_research",
+      "center": [72.0, 0.0, -72.0],
+      "size": [70.0, 70.0],
+      "color": [0.32, 0.72, 0.78],
+      "foot_traffic": 0.85,
+      "rent_multiplier": 1.25,
+      "dominant_segments": ["small_businesses", "creative_professionals"],
+      "gameplay_purpose": "Launch tech/media ventures, unlock Catalyst R&D innovation upgrades, and meet angel investors.",
+      "buildings": [
+        {"id": "bldg_tech_park", "name": "Silicon Pier Tech Park", "pos": [60.0, 0.0, -82.0], "size": [16, 15, 14], "purpose": "tech_incubation", "interior_id": "int_tech_lab"},
+        {"id": "bldg_research_center", "name": "Catalyst R&D Center", "pos": [86.0, 0.0, -64.0], "size": [16, 13, 14], "purpose": "research_innovation", "interior_id": "int_research"}
+      ]
+    },
+    {
+      "id": "ironworks_industrial",
+      "name": "Ironworks Industrial & Warehouse Zone",
+      "type": "industrial_warehouse",
+      "center": [0.0, 0.0, 72.0],
+      "size": [75.0, 70.0],
+      "color": [0.58, 0.56, 0.52],
+      "foot_traffic": 0.55,
+      "rent_multiplier": 0.75,
+      "dominant_segments": ["industrial_buyers", "small_businesses"],
+      "gameplay_purpose": "Wholesale procurement, clean manufacturing plants, warehouse storage expansion, and modular construction.",
+      "buildings": [
+        {"id": "bldg_wholesale_depot", "name": "Ironworks Logistics Warehouse", "pos": [-16.0, 0.0, 64.0], "size": [20, 10, 16], "purpose": "warehouse_procurement", "interior_id": "int_warehouse"},
+        {"id": "bldg_clean_factory", "name": "Ironworks Modular Plant", "pos": [16.0, 0.0, 80.0], "size": [20, 11, 16], "purpose": "manufacturing_hub", "interior_id": "int_warehouse"}
+      ]
+    },
+    {
+      "id": "sunvalley_farms",
+      "name": "Sunvalley Agricultural Region",
+      "type": "agriculture",
+      "center": [-72.0, 0.0, 72.0],
+      "size": [70.0, 70.0],
+      "color": [0.52, 0.76, 0.34],
+      "foot_traffic": 0.45,
+      "rent_multiplier": 0.60,
+      "dominant_segments": ["hospitality_buyers", "households"],
+      "gameplay_purpose": "Contract fresh produce suppliers, establish urban/hydroponic farm ventures, manage seasonal supply.",
+      "buildings": [
+        {"id": "bldg_farm_coop", "name": "Sunvalley Growers Co-op", "pos": [-74.0, 0.0, 72.0], "size": [18, 8, 14], "purpose": "farm_supply", "interior_id": "int_warehouse"}
+      ]
+    },
+    {
+      "id": "quarry_ridge",
+      "name": "Quarry Ridge Resource Processing Site",
+      "type": "resource_processing",
+      "center": [72.0, 0.0, 72.0],
+      "size": [70.0, 70.0],
+      "color": [0.68, 0.58, 0.44],
+      "foot_traffic": 0.35,
+      "rent_multiplier": 0.65,
+      "dominant_segments": ["industrial_buyers"],
+      "gameplay_purpose": "Abstract, safe urban-ore and silica material processing contracts supplying manufacturing & renewables.",
+      "buildings": [
+        {"id": "bldg_resource_yard", "name": "Quarry Ridge Processing Yard", "pos": [74.0, 0.0, 72.0], "size": [18, 9, 15], "purpose": "resource_processing", "interior_id": "int_warehouse"}
+      ]
+    },
+    {
+      "id": "port_aurelia",
+      "name": "Port Aurelia, Transit Hub & Grand Expo",
+      "type": "port_transit_conference",
+      "center": [0.0, 0.0, 142.0],
+      "size": [130.0, 60.0],
+      "color": [0.24, 0.52, 0.68],
+      "foot_traffic": 1.05,
+      "rent_multiplier": 1.10,
+      "dominant_segments": ["industrial_buyers", "creative_professionals", "hospitality_buyers"],
+      "gameplay_purpose": "Central Transit Hub (vehicles/fleet), Port Aurelia (international trade contracts), Grand Meridian Hotel & Expo Conference Center (Ch 10 Summit).",
+      "buildings": [
+        {"id": "bldg_transit_hub", "name": "Central Transit & Fleet Hub", "pos": [-42.0, 0.0, 134.0], "size": [18, 9, 14], "purpose": "vehicle_fleet", "interior_id": ""},
+        {"id": "bldg_port_terminal", "name": "Port Aurelia Trade Terminal", "pos": [0.0, 0.0, 148.0], "size": [24, 10, 16], "purpose": "international_trade", "interior_id": "int_port"},
+        {"id": "bldg_expo_hotel", "name": "Grand Meridian Hotel & Expo Center", "pos": [44.0, 0.0, 134.0], "size": [22, 16, 18], "purpose": "hotel_conference", "interior_id": "int_conference"}
+      ]
+    }
+  ]
+}

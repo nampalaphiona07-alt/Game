@@ -1,0 +1,243 @@
+{
+  "schema_version": "1.0.0",
+  "dialogues": {
+    "dlg_customer_discovery": {
+      "speaker_role": "Customer Discovery Prospect",
+      "start": "greeting",
+      "nodes": {
+        "greeting": {
+          "text": "Hi there! Running between errands here in Runway City. What's on your mind?",
+          "choices": [
+            {
+              "label": "[Open Question] What is the most frustrating daily errand or cost you struggle with around here?",
+              "next": "open_pain_reveal",
+              "action": "record_good_discovery"
+            },
+            {
+              "label": "[Leading Pitch] Wouldn't you love to buy my awesome new product if I built one?",
+              "next": "biased_yes_trap",
+              "action": "record_biased_discovery"
+            },
+            {
+              "label": "[Pricing Probe] How much do you currently spend each week solving that problem today?",
+              "next": "willingness_to_pay",
+              "action": "record_wtp_probe"
+            }
+          ]
+        },
+        "open_pain_reveal": {
+          "text": "Honestly? Reliable, fairly priced fresh food and quick local delivery or quiet study/work spots are hard to find without paying Meridian Mall markups. If someone solved that reliably, I'd switch immediately.",
+          "choices": [
+            {"label": "Thank you! I'll log that verified customer pain on my Strategy Board.", "next": "end", "action": "complete_interview"}
+          ]
+        },
+        "biased_yes_trap": {
+          "text": "Oh, sure, sounds nice I guess! Good luck with it! (Note: Compliments aren't commitment—ask about past behavior and real pain points instead.)",
+          "choices": [
+            {"label": "Wait—let me ask properly: what frustrates you most about what you already buy today?", "next": "open_pain_reveal", "action": "record_good_discovery"},
+            {"label": "Thanks anyway, see you around.", "next": "end", "action": ""}
+          ]
+        },
+        "willingness_to_pay": {
+          "text": "Right now I spend roughly $18 to $40 per week on workarounds, and waste hours commuting across districts. Save me time or boost quality, and that budget moves to you.",
+          "choices": [
+            {"label": "Invaluable insight—noted for my unit pricing.", "next": "end", "action": "complete_interview"}
+          ]
+        }
+      }
+    },
+    "dlg_mentor_elena": {
+      "speaker_role": "Venture Mentor — Elena Vance",
+      "start": "greeting",
+      "nodes": {
+        "greeting": {
+          "text": "Welcome to Runway Venture Incubator! Remember: fall in love with the customer's problem, not your own assumptions. How can I help your venture today?",
+          "choices": [
+            {"label": "Review my Visual Strategy Board & Hypotheses", "next": "board_feedback", "action": "mentor_review_board"},
+            {"label": "Ask about CORE, Levers & Multipliers for scaling", "next": "core_advice", "action": "grant_knowledge_models"},
+            {"label": "Ask how to handle rival competitors in Meridian Plaza", "next": "competition_advice", "action": "grant_knowledge_marketing"},
+            {"label": "I'll head back out to talk to more customers.", "next": "end", "action": ""}
+          ]
+        },
+        "board_feedback": {
+          "text": "Let's inspect your Strategy Board metrics and customer discovery evidence. Keep testing falsifiable hypotheses with small experiments before committing fixed rent or ad budgets!",
+          "choices": [{"label": "Got it—I'll apply this to my next experiment.", "next": "end", "action": ""}]
+        },
+        "core_advice": {
+          "text": "Concentrate your R&D on your CORE differentiation—the thing customers truly pay for. Then attach Levers (automation, bulk sourcing, tech) to cut cost and time, and Multipliers (tiered passes, referrals, B2B partners) to multiply reach!",
+          "choices": [{"label": "Makes complete sense. Thanks, Elena!", "next": "end", "action": ""}]
+        },
+        "competition_advice": {
+          "text": "Never jump blindly into a commodity price war against a larger rival unless your cost structure is genuinely lower. Win via a narrower Minimum Viable Segment, higher reliability, or superior Gain-to-Pain ratio.",
+          "choices": [{"label": "I'll sharpen my positioning rather than just slashing prices.", "next": "end", "action": ""}]
+        }
+      }
+    },
+    "dlg_banker_marcus": {
+      "speaker_role": "Commercial Banker — Marcus Cole",
+      "start": "greeting",
+      "nodes": {
+        "greeting": {
+          "text": "Apex Civic Bank evaluates cash flow, unit margins, and working capital—not hype. Looking for a working-capital credit line or financial checkup?",
+          "choices": [
+            {"label": "Request a $1,500 Small-Business Credit Line (8% interest)", "next": "loan_result", "action": "take_bank_loan_1500"},
+            {"label": "Repay $500 toward existing bank loans", "next": "repay_result", "action": "repay_bank_loan_500"},
+            {"label": "Review my Cash Runway & Break-Even health", "next": "runway_advice", "action": "grant_knowledge_finance"},
+            {"label": "Just checking in.", "next": "end", "action": ""}
+          ]
+        },
+        "loan_result": {
+          "text": "We've processed your credit evaluation and updated your account ledger. Put every borrowed dollar into positive-margin inventory or productive assets—never unvalidated burn.",
+          "choices": [{"label": "Understood.", "next": "end", "action": ""}]
+        },
+        "repay_result": {
+          "text": "Debt reduction strengthens your Business Resilience and lowers daily interest drag. Well managed.",
+          "choices": [{"label": "Thank you.", "next": "end", "action": ""}]
+        },
+        "runway_advice": {
+          "text": "Watch two numbers every day: Contribution Margin per unit and Cash Runway Days. If fixed overhead exceeds daily gross profit, adjust pricing or cut non-core burn immediately.",
+          "choices": [{"label": "I'll track both in the Business Hub.", "next": "end", "action": ""}]
+        }
+      }
+    },
+    "dlg_city_hall_clara": {
+      "speaker_role": "Enterprise Registrar — Clara Chen",
+      "start": "greeting",
+      "nodes": {
+        "greeting": {
+          "text": "Welcome to Runway City Hall! Here you can register official enterprise licenses, apply for Clean Sustainability Grants, or review civic compliance.",
+          "choices": [
+            {"label": "Register Official City Enterprise License ($150 filing fee)", "next": "license_done", "action": "register_city_license"},
+            {"label": "Apply for City Green & Community Impact Grant ($600)", "next": "grant_done", "action": "apply_green_grant"},
+            {"label": "Leave.", "next": "end", "action": ""}
+          ]
+        },
+        "license_done": {
+          "text": "Your registration status has been processed. Licensed businesses gain higher civic trust and access to commercial storefronts and B2B contracts.",
+          "choices": [{"label": "Great, thank you!", "next": "end", "action": ""}]
+        },
+        "grant_done": {
+          "text": "Our Sustainability Committee reviews your venture's Sustainability and Community Impact scores before releasing civic rebates.",
+          "choices": [{"label": "Appreciated!", "next": "end", "action": ""}]
+        }
+      }
+    },
+    "dlg_researcher_amara": {
+      "speaker_role": "R&D Director — Prof. Amara Osei",
+      "start": "greeting",
+      "nodes": {
+        "greeting": {
+          "text": "Catalyst R&D Center bridges academic innovation with real city markets. Ready to upgrade your CORE product technology or validate an R&D hypothesis?",
+          "choices": [
+            {"label": "Fund Applied R&D Core Upgrade ($450 — +15 Quality & +12 Innovation)", "next": "rd_done", "action": "apply_rd_upgrade"},
+            {"label": "Coach my employees on modern operations ($250)", "next": "coach_done", "action": "coach_team"},
+            {"label": "Goodbye.", "next": "end", "action": ""}
+          ]
+        },
+        "rd_done": {
+          "text": "Innovation only creates enterprise value when customers feel the gain! Your active ventures now carry improved CORE product quality.",
+          "choices": [{"label": "Let's test it with customers!", "next": "end", "action": ""}]
+        },
+        "coach_done": {
+          "text": "Clear role delegation and upskilling boost both employee welfare and output consistency. Check your team dashboard!",
+          "choices": [{"label": "Thanks, Professor!", "next": "end", "action": ""}]
+        }
+      }
+    },
+    "dlg_supplier_tomas": {
+      "speaker_role": "Logistics & Wholesale Lead — Tomas Vega",
+      "start": "greeting",
+      "nodes": {
+        "greeting": {
+          "text": "Sunvalley & Ironworks keep Runway City stocked. Want to lock in a resilient wholesale supply contract to cut unit procurement cost by 15%?",
+          "choices": [
+            {"label": "Sign Diversified Wholesale Supply Contract ($300 deposit)", "next": "contract_done", "action": "sign_supplier_contract"},
+            {"label": "Just surveying supply prices.", "next": "end", "action": ""}
+          ]
+        },
+        "contract_done": {
+          "text": "Deal sealed! Backup routes and bulk pricing lower your procurement cost and shield your shelves during city supply shocks.",
+          "choices": [{"label": "Smart resilience move. Thanks, Tomas!", "next": "end", "action": ""}]
+        }
+      }
+    },
+    "dlg_investor_nadia": {
+      "speaker_role": "Angel Investor — Nadia Kerr",
+      "start": "greeting",
+      "nodes": {
+        "greeting": {
+          "text": "Harbor Angel Syndicate backs founders who prove Product-Market Fit and disciplined LTV:CAC—not slide-deck fantasy. Want to pitch for growth capital or a Strategic Partnership?",
+          "choices": [
+            {"label": "Pitch for $3,000 Seed Growth Capital (10% equity share)", "next": "pitch_done", "action": "pitch_angel_seed"},
+            {"label": "Propose a Multi-District Strategic Distribution Partnership", "next": "partner_done", "action": "form_strategic_partnership"},
+            {"label": "Not today.", "next": "end", "action": ""}
+          ]
+        },
+        "pitch_done": {
+          "text": "We checked your traction, retention, and unit economics. Remember: outside capital accelerates a working engine—it cannot fix broken unit economics.",
+          "choices": [{"label": "Understood.", "next": "end", "action": ""}]
+        },
+        "partner_done": {
+          "text": "When 1 + 1 > 2 in distribution and CORE complement, everybody wins. Your cross-district reach just jumped!",
+          "choices": [{"label": "Excited to partner!", "next": "end", "action": ""}]
+        }
+      }
+    },
+    "dlg_mayor_expo": {
+      "speaker_role": "Civic Chair — Mayor Julian Okonkwo",
+      "start": "greeting",
+      "nodes": {
+        "greeting": {
+          "text": "Welcome to the Grand Meridian Expo & Port Aurelia Trade Hub! Runway City honors entrepreneurs who create prosperity, jobs, sustainability, and lasting community value.",
+          "choices": [
+            {"label": "Deliver Grand Expo Legacy Keynote (Chapter 10 Finale Check)", "next": "expo_done", "action": "deliver_expo_keynote"},
+            {"label": "Sign Port Aurelia Export Trade Agreement ($400 setup)", "next": "export_done", "action": "form_strategic_partnership"},
+            {"label": "Explore the Expo Hall.", "next": "end", "action": ""}
+          ]
+        },
+        "expo_done": {
+          "text": "Let's evaluate your enterprise across profit, resilience, satisfaction, employee welfare, sustainability, and curriculum mastery!",
+          "choices": [{"label": "Let's see the verdict!", "next": "end", "action": ""}]
+        },
+        "export_done": {
+          "text": "Port Aurelia connects Runway City producers to regional trade corridors—expanding demand beyond local saturation.",
+          "choices": [{"label": "Onward to new markets!", "next": "end", "action": ""}]
+        }
+      }
+    },
+    "dlg_competitor_devon": {
+      "speaker_role": "Rival Executive — Devon Shaw",
+      "start": "greeting",
+      "nodes": {
+        "greeting": {
+          "text": "We run high-volume outlets at MetroMart. If you try to fight us with generic goods on price alone, our scale will squeeze your margins dry. What's your angle?",
+          "choices": [
+            {"label": "We win on focused customer value, trust, and agile service—not generic discounting.", "next": "respect", "action": "grant_knowledge_marketing"},
+            {"label": "Keep watching our market share.", "next": "end", "action": ""}
+          ]
+        },
+        "respect": {
+          "text": "Smart answer. Niche focus and loyal community relationships are harder for big box chains to copy than price tags.",
+          "choices": [{"label": "See you in the market.", "next": "end", "action": ""}]
+        }
+      }
+    },
+    "dlg_employee_recruit": {
+      "speaker_role": "Polytech Operations Specialist — Sam Okafor",
+      "start": "greeting",
+      "nodes": {
+        "greeting": {
+          "text": "Many Polytech grads want meaningful roles where founders delegate clearly and pay fairly. Looking to build your team or resolve a workflow bottleneck?",
+          "choices": [
+            {"label": "Coach & Align Team Delegation ($200 workshop)", "next": "coached", "action": "coach_team"},
+            {"label": "Thanks—I'll manage hiring in my Business Hub ([B]).", "next": "end", "action": ""}
+          ]
+        },
+        "coached": {
+          "text": "Clear ownership plus fair pay makes teams multiply output instead of burning out!",
+          "choices": [{"label": "Agreed!", "next": "end", "action": ""}]
+        }
+      }
+    }
+  }
+}

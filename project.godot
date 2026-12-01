@@ -1,0 +1,45 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="RunwayCity"
+config/description="Runway City — From Zero to Empire: An Open-World 3D Entrepreneurship Simulation Game"
+run/main_scene="res://scenes/ui/MainMenu.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://icon.svg"
+
+[autoload]
+
+EventBus="*res://scripts/core/EventBus.gd"
+DataManager="*res://scripts/core/DataManager.gd"
+GameState="*res://core/GameState.gd"
+Economy="*res://core/Economy.gd"
+BusinessReasoningEngine="*res://scripts/core/BusinessReasoningEngine.gd"
+BusinessEngine="*res://scripts/core/BusinessEngine.gd"
+LearningEngine="*res://scripts/core/LearningEngine.gd"
+MissionEngine="*res://scripts/core/MissionEngine.gd"
+SaveSystem="*res://scripts/core/SaveSystem.gd"
+AudioManager="*res://scripts/core/AudioManager.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+anti_aliasing/quality/msaa_3d=1
+lights_and_shadows/directional_shadow/size=2048
+environment/defaults/default_clear_color=Color(0.55, 0.76, 0.92, 1)
