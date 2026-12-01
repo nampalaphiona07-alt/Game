@@ -18,8 +18,16 @@ var personal_cash: float = STARTING_CASH
 var bank_debt: float = 0.0
 var equity_sold_pct: float = 0.0
 var inventory: Dictionary = {}
+var vehicle_cargo: Dictionary = {}
 var owned_vehicles: Array = ["scooter_starter"]
 var active_vehicle_id: String = ""
+var active_vehicle_type: String = "scooter_starter"
+var radio_station: int = 0  # 0 = City Ambient, 1 = Synth Coast FM, 2 = Founder Talk Radio
+var rented_billboards: Dictionary = {}
+var scouted_competitors: Dictionary = {}
+var concierge_deliveries_completed: int = 0
+var active_delivery: Dictionary = {}
+var selected_plot_id: String = ""
 
 var player_position: Vector3 = Vector3(-70.0, 1.0, -64.0)
 var current_district_id: String = "oakwood_commons"
@@ -99,8 +107,16 @@ func reset_new_game(p_name: String = "Alex Mercer", background: String = "Balanc
 	bank_debt = 0.0
 	equity_sold_pct = 0.0
 	inventory.clear()
+	vehicle_cargo.clear()
 	owned_vehicles = ["scooter_starter"]
 	active_vehicle_id = ""
+	active_vehicle_type = "scooter_starter"
+	radio_station = 0
+	rented_billboards.clear()
+	scouted_competitors.clear()
+	concierge_deliveries_completed = 0
+	active_delivery.clear()
+	selected_plot_id = ""
 	player_position = Vector3(-70.0, 1.0, -64.0)
 	current_district_id = "oakwood_commons"
 	visited_districts = {"oakwood_commons": true}
@@ -213,6 +229,46 @@ func get_inventory_qty(good_id: String) -> int:
 	return int(inventory.get(good_id, 0))
 
 
+func get_cargo_total() -> int:
+	var total: int = 0
+	for q in vehicle_cargo.values():
+		total += int(q)
+	return total
+
+
+func get_vehicle_cargo_capacity() -> int:
+	var vcfg: Dictionary = DataManager.vehicles_by_id.get(active_vehicle_type, {})
+	return int(vcfg.get("cargo_capacity", 6))
+
+
+func add_vehicle_cargo(good_id: String, qty: int) -> int:
+	if qty <= 0 or good_id.is_empty():
+		return 0
+	var room: int = maxi(0, get_vehicle_cargo_capacity() - get_cargo_total())
+	var loaded: int = mini(qty, room)
+	if loaded > 0:
+		vehicle_cargo[good_id] = int(vehicle_cargo.get(good_id, 0)) + loaded
+	return loaded
+
+
+func remove_vehicle_cargo(good_id: String, qty: int) -> int:
+	if qty <= 0 or good_id.is_empty():
+		return 0
+	var cur: int = int(vehicle_cargo.get(good_id, 0))
+	var taken: int = mini(qty, cur)
+	var rem: int = cur - taken
+	if rem <= 0:
+		vehicle_cargo.erase(good_id)
+	else:
+		vehicle_cargo[good_id] = rem
+	return taken
+
+
+func has_cold_chain_vehicle() -> bool:
+	var vcfg: Dictionary = DataManager.vehicles_by_id.get(active_vehicle_type, {})
+	return bool(vcfg.get("cold_chain", false))
+
+
 func mark_district_visited(district_id: String) -> void:
 	if district_id.is_empty():
 		return
@@ -299,8 +355,15 @@ func serialize() -> Dictionary:
 		"bank_debt": bank_debt,
 		"equity_sold_pct": equity_sold_pct,
 		"inventory": inventory.duplicate(true),
+		"vehicle_cargo": vehicle_cargo.duplicate(true),
 		"owned_vehicles": owned_vehicles.duplicate(),
 		"active_vehicle_id": active_vehicle_id,
+		"active_vehicle_type": active_vehicle_type,
+		"radio_station": radio_station,
+		"rented_billboards": rented_billboards.duplicate(true),
+		"scouted_competitors": scouted_competitors.duplicate(true),
+		"concierge_deliveries_completed": concierge_deliveries_completed,
+		"active_delivery": active_delivery.duplicate(true),
 		"player_position": [player_position.x, player_position.y, player_position.z],
 		"current_district_id": current_district_id,
 		"visited_districts": visited_districts.duplicate(true),
@@ -339,8 +402,15 @@ func deserialize(data: Dictionary) -> void:
 	bank_debt = maxf(0.0, float(data.get("bank_debt", 0.0)))
 	equity_sold_pct = clampf(float(data.get("equity_sold_pct", 0.0)), 0.0, 90.0)
 	inventory = data.get("inventory", {}).duplicate(true)
+	vehicle_cargo = data.get("vehicle_cargo", {}).duplicate(true)
 	owned_vehicles = data.get("owned_vehicles", ["scooter_starter"]).duplicate()
 	active_vehicle_id = str(data.get("active_vehicle_id", ""))
+	active_vehicle_type = str(data.get("active_vehicle_type", "scooter_starter"))
+	radio_station = int(data.get("radio_station", 0))
+	rented_billboards = data.get("rented_billboards", {}).duplicate(true)
+	scouted_competitors = data.get("scouted_competitors", {}).duplicate(true)
+	concierge_deliveries_completed = int(data.get("concierge_deliveries_completed", 0))
+	active_delivery = data.get("active_delivery", {}).duplicate(true)
 	var pos_arr: Array = data.get("player_position", [-70.0, 1.0, -64.0])
 	if pos_arr.size() >= 3:
 		player_position = Vector3(float(pos_arr[0]), float(pos_arr[1]), float(pos_arr[2]))

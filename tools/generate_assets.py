@@ -86,6 +86,27 @@ def generate_all() -> None:
         music.append((pad * 0.11 + bass * 0.07) * (0.6 + 0.4 * env))
     write_wav("assets/audio/city_ambient_loop.wav", music, sr)
 
+    # 5b. Synth Coast FM (Upbeat 8-second coastal retro-synth arpeggio for in-car radio)
+    arp_notes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 392.00]
+    synth_fm: list[float] = []
+    for i in range(n_total):
+        t = i / sr
+        step_idx = int(t * 4.0) % len(arp_notes)
+        note_t = (t * 4.0) % 1.0
+        env = max(0.0, 1.0 - note_t * 0.75)
+        lead_f = arp_notes[step_idx]
+        # Warm saw-ish harmonic blend
+        lead = (
+            math.sin(2.0 * math.pi * lead_f * t)
+            + 0.45 * math.sin(4.0 * math.pi * lead_f * t)
+            + 0.22 * math.sin(6.0 * math.pi * lead_f * t)
+        ) / 1.67
+        bass_f = 130.81 if (int(t / 2.0) % 2 == 0) else 98.00
+        bass_pulse = 0.5 + 0.5 * math.sin(2.0 * math.pi * 2.0 * t)
+        bass = math.sin(2.0 * math.pi * bass_f * t) * bass_pulse
+        synth_fm.append(lead * 0.13 * env + bass * 0.10)
+    write_wav("assets/audio/synth_coast_fm.wav", synth_fm, sr)
+
     # 6. Original SVG icon
     svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <defs>

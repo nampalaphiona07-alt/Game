@@ -7,6 +7,7 @@ const StrategyBoardScript := preload("res://ui/StrategyBoardUI.gd")
 const DialogueScript := preload("res://ui/DialogueUI.gd")
 const JournalScript := preload("res://ui/LearningJournalUI.gd")
 const CityMapScript := preload("res://ui/CityMapUI.gd")
+const DealershipScript := preload("res://ui/DealershipUI.gd")
 
 var _top_stats_lbl: Label
 var _mission_title_lbl: Label
@@ -21,6 +22,7 @@ var _strat_board: PanelContainer
 var _dialogue_ui: PanelContainer
 var _journal_ui: PanelContainer
 var _map_ui: PanelContainer
+var _dealership_ui: PanelContainer
 var _pause_panel: PanelContainer
 
 
@@ -150,6 +152,10 @@ func _build_hud() -> void:
 	_map_ui.closed.connect(_on_modal_closed)
 	add_child(_map_ui)
 
+	_dealership_ui = DealershipScript.new()
+	_dealership_ui.closed.connect(_on_modal_closed)
+	add_child(_dealership_ui)
+
 	_build_pause_panel()
 
 
@@ -211,6 +217,9 @@ func _connect_signals() -> void:
 	EventBus.toast_requested.connect(_on_toast)
 	EventBus.dialogue_requested.connect(_on_dialogue_requested)
 	EventBus.ui_panel_requested.connect(_open_panel_by_name)
+	EventBus.plot_lease_requested.connect(func(_pid: String) -> void: _open_panel_by_name("business_hub"))
+	EventBus.dealership_requested.connect(func() -> void: _open_panel_by_name("dealership"))
+	EventBus.delivery_mission_updated.connect(func(_d: Dictionary) -> void: _refresh_hud())
 	EventBus.interaction_prompt_changed.connect(func(txt: String) -> void: _prompt_lbl.text = txt)
 	EventBus.economy_day_ticked.connect(func(_d: int, _s: Dictionary) -> void: _refresh_hud())
 	EventBus.mission_updated.connect(func(_c: int) -> void: _refresh_hud())
@@ -246,6 +255,8 @@ func _open_panel_by_name(panel_name: String) -> void:
 			target = _map_ui
 		"journal":
 			target = _journal_ui
+		"dealership":
+			target = _dealership_ui
 		"pause":
 			target = _pause_panel
 	if target == null:
@@ -263,6 +274,8 @@ func _open_panel_by_name(panel_name: String) -> void:
 				_map_ui.open_map()
 			"journal":
 				_journal_ui.open_journal()
+			"dealership":
+				_dealership_ui.open_dealership()
 			"pause":
 				_pause_panel.visible = true
 		_set_town_modal(true)
@@ -282,6 +295,7 @@ func _close_all_modals() -> void:
 		or _dialogue_ui.visible
 		or _journal_ui.visible
 		or _map_ui.visible
+		or _dealership_ui.visible
 		or _pause_panel.visible
 	)
 	_biz_hub.visible = false
@@ -289,6 +303,7 @@ func _close_all_modals() -> void:
 	_dialogue_ui.visible = false
 	_journal_ui.visible = false
 	_map_ui.visible = false
+	_dealership_ui.visible = false
 	_pause_panel.visible = false
 	if any_was_open:
 		_set_town_modal(false)
@@ -324,18 +339,26 @@ func _process(delta: float) -> void:
 func _refresh_hud() -> void:
 	var dist_name: String = str(DataManager.get_district(GameState.current_district_id).get("name", GameState.current_district_id))
 	var nw: float = GameState.compute_net_worth(BusinessEngine.businesses)
-	_top_stats_lbl.text = "Cash: $%.2f | Net Worth: $%.2f | Day %d (%02d:00, %s) | %s | Cycle: %s" % [
+	_top_stats_lbl.text = "Cash: $%.2f | Net Worth: $%.2f | Day %d (%02d:00, %s) | %s | Trunk: %d/%d" % [
 		GameState.personal_cash,
 		nw,
 		GameState.day,
 		int(GameState.time_of_day),
 		GameState.season.capitalize(),
 		dist_name,
-		Economy.economic_cycle.capitalize(),
+		GameState.get_cargo_total(),
+		GameState.get_vehicle_cargo_capacity(),
 	]
 
 	var prog: Dictionary = MissionEngine.evaluate_progress()
-	if GameState.free_play_mode:
+	if not GameState.active_delivery.is_empty():
+		var d_left: int = int(ceil(float(GameState.active_delivery.get("time_left", 0.0))))
+		_mission_title_lbl.text = "CONCIERGE DELIVERY (%ds left)" % d_left
+		_mission_body_lbl.text = "Deliver 3 crates to %s for $%.2f (+8%% PMF)!\nFollow the green beacon!" % [
+			str(GameState.active_delivery.get("dest_name", "")),
+			float(GameState.active_delivery.get("payout", 0.0)),
+		]
+	elif GameState.free_play_mode:
 		_mission_title_lbl.text = "FREE-PLAY MODE — Runway City Empire"
 		_mission_body_lbl.text = "Campaign complete! Continue expanding across industries, districts, and trade corridors."
 	else:

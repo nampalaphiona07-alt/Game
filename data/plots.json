@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.0.0",
+  "plots": [
+    {
+      "id": "plot_harbor_stall_a",
+      "name": "Harborfront Boardwalk Stall A",
+      "district_id": "harborfront_market",
+      "pos": [-16.0, 0.0, -56.0],
+      "size": [7.5, 4.2, 6.5],
+      "plot_type": "mvp_stall",
+      "suggested_industries": ["agriculture", "retail", "hospitality"]
+    },
+    {
+      "id": "plot_harbor_stall_b",
+      "name": "Harborfront Boardwalk Stall B",
+      "district_id": "harborfront_market",
+      "pos": [16.0, 0.0, -56.0],
+      "size": [7.5, 4.2, 6.5],
+      "plot_type": "mvp_stall",
+      "suggested_industries": ["retail", "agriculture", "education"]
+    },
+    {
+      "id": "plot_oakwood_corner",
+      "name": "Oakwood Corner Market Lot",
+      "district_id": "oakwood_commons",
+      "pos": [-56.0, 0.0, -82.0],
+      "size": [9.5, 6.0, 8.5],
+      "plot_type": "storefront",
+      "suggested_industries": ["retail", "hospitality", "agriculture"]
+    },
+    {
+      "id": "plot_meridian_boutique",
+      "name": "Meridian Neon Arcade Storefront",
+      "district_id": "meridian_plaza",
+      "pos": [-18.0, 0.0, 14.0],
+      "size": [10.5, 7.0, 9.0],
+      "plot_type": "commercial",
+      "suggested_industries": ["retail", "hospitality", "media", "professional_services"]
+    },
+    {
+      "id": "plot_meridian_flagship",
+      "name": "Meridian Boulevard Flagship",
+      "district_id": "meridian_plaza",
+      "pos": [18.0, 0.0, -14.0],
+      "size": [12.0, 8.5, 10.0],
+      "plot_type": "flagship",
+      "suggested_industries": ["retail", "technology", "professional_services", "construction"]
+    },
+    {
+      "id": "plot_polytech_kiosk",
+      "name": "Polytech Student Union Kiosk",
+      "district_id": "polytech_campus",
+      "pos": [-58.0, 0.0, 16.0],
+      "size": [8.5, 5.5, 7.5],
+      "plot_type": "campus_kiosk",
+      "suggested_industries": ["education", "hospitality", "retail", "technology"]
+    },
+    {
+      "id": "plot_silicon_suite",
+      "name": "Silicon Pier Innovation Studio",
+      "district_id": "silicon_pier",
+      "pos": [58.0, 0.0, -56.0],
+      "size": [10.5, 7.5, 9.0],
+      "plot_type": "tech_office",
+      "suggested_industries": ["technology", "media", "renewable_energy", "professional_services"]
+    },
+    {
+      "id": "plot_venture_office",
+      "name": "Civic Plaza Advisory Suite",
+      "district_id": "venture_hub",
+      "pos": [56.0, 0.0, 16.0],
+      "size": [9.5, 7.0, 8.5],
+      "plot_type": "office",
+      "suggested_industries": ["professional_services", "media", "technology"]
+    },
+    {
+      "id": "plot_ironworks_bay",
+      "name": "Ironworks Assembly & Storage Bay",
+      "district_id": "ironworks_industrial",
+      "pos": [-18.0, 0.0, 84.0],
+      "size": [12.5, 7.5, 10.5],
+      "plot_type": "industrial",
+      "suggested_industries": ["manufacturing", "construction", "logistics", "renewable_energy"]
+    },
+    {
+      "id": "plot_sunvalley_stand",
+      "name": "Sunvalley Hydroponic Greenhouse",
+      "district_id": "sunvalley_farms",
+      "pos": [-56.0, 0.0, 56.0],
+      "size": [10.5, 5.5, 9.0],
+      "plot_type": "farm_stand",
+      "suggested_industries": ["agriculture", "renewable_energy"]
+    },
+    {
+      "id": "plot_quarry_yard",
+      "name": "Quarry Ridge Clean-Ore Refinery",
+      "district_id": "quarry_ridge",
+      "pos": [56.0, 0.0, 56.0],
+      "size": [11.5, 6.5, 9.5],
+      "plot_type": "processing_yard",
+      "suggested_industries": ["resource_processing", "manufacturing", "construction"]
+    },
+    {
+      "id": "plot_port_dock",
+      "name": "Port Aurelia Export & Freight Depot",
+      "district_id": "port_aurelia",
+      "pos": [-18.0, 0.0, 126.0],
+      "size": [12.0, 7.0, 10.0],
+      "plot_type": "logistics_dock",
+      "suggested_industries": ["logistics", "transportation", "manufacturing"]
+    }
+  ]
+}

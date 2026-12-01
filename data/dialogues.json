@@ -28,11 +28,18 @@
         "open_pain_reveal": {
           "text": "Honestly? Reliable, fairly priced fresh food and quick local delivery or quiet study/work spots are hard to find without paying Meridian Mall markups. If someone solved that reliably, I'd switch immediately.",
           "choices": [
+            {"label": "[Mom Test Commitment Check] Can I deliver a 5-unit trial order to you this week if I stock it?", "next": "commitment_probe", "action": "record_good_discovery"},
             {"label": "Thank you! I'll log that verified customer pain on my Strategy Board.", "next": "end", "action": "complete_interview"}
           ]
         },
+        "commitment_probe": {
+          "text": "Yes—if you drop a fresh trial crate by Harborfront or Oakwood at fair market price, I'll pay cash on delivery. That proves you actually solve my problem!",
+          "choices": [
+            {"label": "Deal! I'll run a hands-on Concierge MVP delivery.", "next": "end", "action": "complete_interview"}
+          ]
+        },
         "biased_yes_trap": {
-          "text": "Oh, sure, sounds nice I guess! Good luck with it! (Note: Compliments aren't commitment—ask about past behavior and real pain points instead.)",
+          "text": "Oh, sure, sounds super cool! Every friend would totally say yes to that! (Warning: Polite compliments are a False Positive—they aren't real validation unless someone commits time or money.)",
           "choices": [
             {"label": "Wait—let me ask properly: what frustrates you most about what you already buy today?", "next": "open_pain_reveal", "action": "record_good_discovery"},
             {"label": "Thanks anyway, see you around.", "next": "end", "action": ""}
@@ -149,15 +156,20 @@
       "start": "greeting",
       "nodes": {
         "greeting": {
-          "text": "Sunvalley & Ironworks keep Runway City stocked. Want to lock in a resilient wholesale supply contract to cut unit procurement cost by 15%?",
+          "text": "Sunvalley & Ironworks keep Runway City stocked. Want to lock in a resilient wholesale supply contract, or load wholesale stock straight into your vehicle trunk?",
           "choices": [
-            {"label": "Sign Diversified Wholesale Supply Contract ($300 deposit)", "next": "contract_done", "action": "sign_supplier_contract"},
+            {"label": "[Standard Terms] Sign Wholesale Supply Contract ($300 deposit — 15% discount)", "next": "contract_done", "action": "sign_supplier_contract"},
+            {"label": "[Harvard BATNA Negotiation] Cite competing Sunvalley & Port quotes for 22% Win-Win Bulk Discount", "next": "batna_result", "action": "negotiate_supplier_batna"},
             {"label": "Just surveying supply prices.", "next": "end", "action": ""}
           ]
         },
         "contract_done": {
           "text": "Deal sealed! Backup routes and bulk pricing lower your procurement cost and shield your shelves during city supply shocks.",
           "choices": [{"label": "Smart resilience move. Thanks, Tomas!", "next": "end", "action": ""}]
+        },
+        "batna_result": {
+          "text": "Look at you doing your homework on alternative suppliers (strong BATNA)! If you've scouted multiple districts or hold solid cash runway, we'll lock in premier win-win wholesale terms.",
+          "choices": [{"label": "Pleasure doing win-win business!", "next": "end", "action": ""}]
         }
       }
     },
@@ -166,9 +178,10 @@
       "start": "greeting",
       "nodes": {
         "greeting": {
-          "text": "Harbor Angel Syndicate backs founders who prove Product-Market Fit and disciplined LTV:CAC—not slide-deck fantasy. Want to pitch for growth capital or a Strategic Partnership?",
+          "text": "Harbor Angel Syndicate backs founders with one standout unfair advantage (Quality, Cost Lever, or Loyal Niche NPS) — 'Incomplete Stand-Outs beat Complete Stand-Ups.' Ready to pitch or negotiate?",
           "choices": [
-            {"label": "Pitch for $3,000 Seed Growth Capital (10% equity share)", "next": "pitch_done", "action": "pitch_angel_seed"},
+            {"label": "Pitch $3,000 Seed Capital (Standard 10% equity)", "next": "pitch_done", "action": "pitch_angel_seed"},
+            {"label": "[BATNA Stand-Out Pitch] Leverage Stand-Out Metric (>=75 Quality or >=3x LTV:CAC) for 7% equity", "next": "pitch_done", "action": "pitch_angel_standout"},
             {"label": "Propose a Multi-District Strategic Distribution Partnership", "next": "partner_done", "action": "form_strategic_partnership"},
             {"label": "Not today.", "next": "end", "action": ""}
           ]

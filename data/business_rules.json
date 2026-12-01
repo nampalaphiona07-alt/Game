@@ -205,6 +205,45 @@
         "Adopt clean packaging, renewable energy, or fair-wage commitments.",
         "Partner with local suppliers for shared community prosperity."
       ]
+    },
+    {
+      "id": "RULE_VANITY_OVER_VALIDATION",
+      "principle_id": "PRIN_CUST_DISCOVERY",
+      "category": "founder_mistakes",
+      "condition": "vanity_spend_before_pmf",
+      "demand_multiplier": 0.95,
+      "delay_days": 0,
+      "title": "Vanity Metrics vs. Customer Validation",
+      "attempted_template": "Spent capital on flashy storefront decor/rebrand for {business_name} before validating real demand.",
+      "outcome_template": "Cash runway shrank with negligible conversion lift because aesthetics cannot fix unvalidated value.",
+      "factors": [
+        "Harvard i-lab First-Time Founder Mistakes: Logos and polish feel productive but do not replace paying customers.",
+        "Without 3+ discovery interviews or PMF >= 55%, cosmetic spend leaks working capital."
+      ],
+      "relevant_principle": "Focus on Substance & Validation, Not Vanity (Harvard i-lab Founder Mistakes)",
+      "alternatives": [
+        "Run Concierge MVP deliveries to observe real customer usage.",
+        "Invest in CORE product quality only after customers confirm pain."
+      ]
+    },
+    {
+      "id": "RULE_USER_BUYER_MISMATCH",
+      "principle_id": "PRIN_GAIN_PAIN_RATIO",
+      "category": "b2b_sales",
+      "condition": "user_vs_buyer_gap",
+      "demand_multiplier": 0.78,
+      "delay_days": 0,
+      "title": "User vs. Economic Buyer Misalignment",
+      "attempted_template": "Marketed B2B product {good_name} without addressing both End-User ease and Economic-Buyer ROI.",
+      "outcome_template": "Staff liked the idea or owners liked the price, but B2B deals stalled at decision time.",
+      "factors": [
+        "In B2B sales, the End User (workflow ease) and Economic Buyer (budget ROI) often differ.",
+        "Both actors must perceive positive Gain-to-Pain before adopting."
+      ],
+      "relevant_principle": "User vs. Customer / Payer Alignment (Harvard i-lab Value Props)",
+      "alternatives": [
+        "Demonstrate clear cost/time savings for the payer alongside usability for staff."
+      ]
     }
   ]
 }

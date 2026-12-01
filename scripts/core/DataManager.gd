@@ -17,6 +17,10 @@ var named_npcs: Array = []
 var citizen_archetypes: Array = []
 var dialogues: Dictionary = {}
 var principles: Array = []
+var plots: Array = []
+var plots_by_id: Dictionary = {}
+var vehicles: Array = []
+var vehicles_by_id: Dictionary = {}
 
 
 func _ready() -> void:
@@ -57,6 +61,16 @@ func reload_all() -> void:
 
 	dialogues = _load_json_dict("res://data/dialogues.json").get("dialogues", {})
 	principles = _load_json_dict("res://BUSINESS_PRINCIPLE_DATABASE.json").get("principles", [])
+
+	plots = _load_json_dict("res://data/plots.json").get("plots", [])
+	plots_by_id.clear()
+	for p in plots:
+		plots_by_id[p.get("id", "")] = p
+
+	vehicles = _load_json_dict("res://data/vehicles.json").get("vehicles", [])
+	vehicles_by_id.clear()
+	for v in vehicles:
+		vehicles_by_id[v.get("id", "")] = v
 
 
 func _load_json_dict(path: String) -> Dictionary:

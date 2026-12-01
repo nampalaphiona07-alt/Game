@@ -10,12 +10,12 @@ An open-world 3D entrepreneurship simulation game built in **Godot 4.7.2**, tran
 A ready-to-extract archive is also included at `RunwayCity_Godot_Project.zip`.
 
 ## Controls
-- **WASD / Arrow Keys**: Move (Hold **Shift** to sprint, **Space** to jump)
+- **WASD / Arrow Keys**: Move / Drive (Hold **Shift** to sprint, **Space** to jump or handbrake drift in vehicles)
 - **Right-Click Drag**: Orbit camera | **Mouse Wheel**: Zoom
-- **E**: Talk to NPCs, enter/exit buildings, use interior terminals, rest at Oakwood Loft
-- **F**: Board or exit nearby vehicles (`Volt E-Scooter`, `Meridian Cargo Van`)
-- **B**: Business Hub (Launch ventures across 13 sectors, Pricing, Unit Economics, Procurement, CORE/Levers/Multipliers, Team)
-- **T**: Visual Strategy & Brainstorming Board (Draggable sticky notes, links, hypothesis experiments, Mentor feedback)
+- **E**: Talk to NPCs, lease `FOR LEASE` 3D storefronts, unload trunk at your shop, mystery-shop MetroMart, rent billboards, visit Runway Motors Dealership, enter/exit buildings
+- **F**: Board or exit nearby vehicles | **R**: Cycle in-car **Runway FM** radio (`Synth Coast FM` / `Founder Talk Radio`)
+- **B**: Business Hub (Launch ventures onto 3D plots across 13 sectors, Concierge MVP deliveries, GTM funnel, Unit Economics, Levers/Multipliers, Team)
+- **T**: Visual Strategy & Brainstorming Board + **2x2 Competitive Positioning Matrix**
 - **M**: City District Map & Transit
 - **J**: Learning Journal (Curriculum mastery, reference cards, reflective decision diagnostics)
 - **Esc**: Pause & Save Menu

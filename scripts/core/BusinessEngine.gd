@@ -30,13 +30,19 @@ func create_business(
 	district_id: String,
 	good_id: String,
 	is_mvp: bool = false,
-	target_segments: Array = []
+	target_segments: Array = [],
+	plot_id: String = "",
+	brand_color: Array = [0.18, 0.72, 0.85]
 ) -> Dictionary:
 	var ind: Dictionary = DataManager.get_industry(industry_id)
 	var dist: Dictionary = DataManager.get_district(district_id)
 	var good: Dictionary = DataManager.get_good(good_id)
 	if ind.is_empty() or dist.is_empty() or good.is_empty():
 		return {"ok": false, "error": "Invalid industry, district, or product selection."}
+
+	var assigned_plot: String = plot_id
+	if assigned_plot.is_empty():
+		assigned_plot = find_available_plot_in_district(district_id)
 
 	var base_startup: float = 150.0 if is_mvp else float(ind.get("startup_cost", 600.0))
 	var rent_mult: float = 0.45 if is_mvp else float(dist.get("rent_multiplier", 1.0))
@@ -64,8 +70,11 @@ func create_business(
 		"name": clean_name,
 		"industry_id": industry_id,
 		"district_id": district_id,
+		"plot_id": assigned_plot,
+		"brand_color": brand_color.duplicate(),
 		"good_id": good_id,
 		"is_mvp": is_mvp,
+		"vanity_remodel_bought": false,
 		"cash": 250.0 if not is_mvp else 80.0,
 		"asset_value": snappedf(setup_cost * 0.65, 0.01),
 		"price": float(good.get("base_price", 20.0)),
@@ -83,6 +92,7 @@ func create_business(
 		"satisfaction": 58.0,
 		"cac": 6.0,
 		"ltv": 32.0,
+		"funnel": {"unaware": 120, "aware": 24, "interested": 10, "customers": 0, "referrers": 0},
 		"last_units_sold": 0,
 		"last_revenue": 0.0,
 		"last_profit": 0.0,
@@ -97,9 +107,35 @@ func create_business(
 	GameState.add_knowledge("fundamentals", 10.0)
 	if is_mvp:
 		GameState.add_knowledge("market_research", 12.0)
+	if not assigned_plot.is_empty():
+		EventBus.plot_claimed.emit(assigned_plot, biz)
 	EventBus.business_created.emit(biz)
-	EventBus.toast_requested.emit("Venture Launched!", "%s is now operating in %s." % [clean_name, dist.get("name", district_id)], "success")
+	EventBus.toast_requested.emit("Venture Launched!", "%s is now visible in %s!" % [clean_name, dist.get("name", district_id)], "success")
 	return {"ok": true, "business": biz}
+
+
+func find_available_plot_in_district(district_id: String) -> String:
+	var used: Dictionary = {}
+	for b in businesses:
+		var pid: String = str(b.get("plot_id", ""))
+		if not pid.is_empty():
+			used[pid] = true
+	for p in DataManager.plots:
+		var pid: String = str(p.get("id", ""))
+		if p.get("district_id", "") == district_id and not used.has(pid):
+			return pid
+	for p in DataManager.plots:
+		var pid: String = str(p.get("id", ""))
+		if not used.has(pid):
+			return pid
+	return ""
+
+
+func get_business_for_plot(plot_id: String) -> Dictionary:
+	for b in businesses:
+		if str(b.get("plot_id", "")) == plot_id:
+			return b
+	return {}
 
 
 func get_business(biz_id: String) -> Dictionary:
@@ -177,6 +213,8 @@ func equip_lever(biz_id: String, lever_id: String) -> Dictionary:
 	var biz: Dictionary = get_business(biz_id)
 	if biz.is_empty() or not LEVER_CATALOG.has(lever_id):
 		return {"ok": false, "error": "Invalid business or lever."}
+	if lever_id == "cloud_automation" and GameState.concierge_deliveries_completed < 1 and int(biz.get("days_active", 0)) < 2:
+		return {"ok": false, "error": "Validate manually first! Complete 1 Concierge MVP delivery or 2 active days before automating."}
 	var levers: Array = biz.get("levers", [])
 	if lever_id in levers:
 		return {"ok": false, "error": "Lever already active."}
@@ -190,6 +228,75 @@ func equip_lever(biz_id: String, lever_id: String) -> Dictionary:
 	GameState.add_knowledge("business_models", 10.0)
 	EventBus.business_updated.emit(biz_id)
 	return {"ok": true}
+
+
+func apply_vanity_remodel(biz_id: String) -> Dictionary:
+	var biz: Dictionary = get_business(biz_id)
+	if biz.is_empty():
+		return {"ok": false, "error": "Business not found."}
+	if bool(biz.get("vanity_remodel_bought", false)):
+		return {"ok": false, "error": "Storefront rebrand already purchased."}
+	if not _spend_biz_or_personal(biz, 300.0, "Flashy decor & logo remodel for %s" % biz.get("name", "")):
+		return {"ok": false, "error": "Need $300 for remodel."}
+	biz["vanity_remodel_bought"] = true
+	if GameState.good_discovery_count >= 3 and float(biz.get("pmf_score", 45.0)) >= 58.0:
+		GameState.adjust_score("reputation", 4.0)
+		EventBus.business_updated.emit(biz_id)
+		return {"ok": true, "validated": true, "msg": "Validated brand polish boosted neighborhood visibility."}
+	EventBus.business_updated.emit(biz_id)
+	return {"ok": true, "validated": false, "msg": "Spent $300 on decor before validating customer pain—watch the reasoning alert!"}
+
+
+func buy_wholesale_to_trunk(good_id: String, qty: int) -> Dictionary:
+	if qty <= 0:
+		return {"ok": false, "error": "Quantity must be positive."}
+	var room: int = maxi(0, GameState.get_vehicle_cargo_capacity() - GameState.get_cargo_total())
+	if room <= 0:
+		return {"ok": false, "error": "Vehicle cargo trunk is full (%d/%d crates)." % [GameState.get_cargo_total(), GameState.get_vehicle_cargo_capacity()]}
+	var actual_qty: int = mini(qty, room)
+	var has_contract: bool = GameState.has_flag("supplier_contract_signed")
+	# Self-hauling in your own vehicle saves 12% transport surcharge
+	var unit_cost: float = snappedf(Economy.get_wholesale_price(good_id, has_contract) * 0.88, 0.01)
+	var total_cost: float = snappedf(unit_cost * float(actual_qty), 0.01)
+	if not GameState.spend_personal_cash(total_cost, "Self-hauled wholesale %s x%d" % [good_id, actual_qty]):
+		return {"ok": false, "error": "Insufficient personal cash ($%.2f needed)." % total_cost}
+	GameState.add_vehicle_cargo(good_id, actual_qty)
+	GameState.add_knowledge("operations", 4.0)
+	return {"ok": true, "qty": actual_qty, "cost": total_cost}
+
+
+func unload_trunk_to_business(biz_id: String) -> Dictionary:
+	var biz: Dictionary = get_business(biz_id)
+	if biz.is_empty():
+		return {"ok": false, "error": "Business not found."}
+	var good_id: String = str(biz.get("good_id", ""))
+	var in_trunk: int = int(GameState.vehicle_cargo.get(good_id, 0))
+	if in_trunk <= 0:
+		return {"ok": false, "error": "No matching %s crates in your vehicle trunk." % good_id}
+	var taken: int = GameState.remove_vehicle_cargo(good_id, in_trunk)
+	var inv: Dictionary = biz.get("inventory", {})
+	inv[good_id] = int(inv.get(good_id, 0)) + taken
+	biz["inventory"] = inv
+	EventBus.business_updated.emit(biz_id)
+	return {"ok": true, "unloaded": taken}
+
+
+func purchase_vehicle(vehicle_id: String) -> Dictionary:
+	var vcfg: Dictionary = DataManager.vehicles_by_id.get(vehicle_id, {})
+	if vcfg.is_empty():
+		return {"ok": false, "error": "Unknown vehicle."}
+	if vehicle_id in GameState.owned_vehicles:
+		GameState.active_vehicle_type = vehicle_id
+		EventBus.active_vehicle_switched.emit(vehicle_id)
+		return {"ok": true, "msg": "Switched active vehicle to %s." % vcfg.get("name", vehicle_id)}
+	var price: float = float(vcfg.get("price", 1000.0))
+	if not GameState.spend_personal_cash(price, "Purchased %s" % vcfg.get("name", vehicle_id)):
+		return {"ok": false, "error": "Need $%.0f to buy %s." % [price, vcfg.get("name", vehicle_id)]}
+	GameState.owned_vehicles.append(vehicle_id)
+	GameState.active_vehicle_type = vehicle_id
+	GameState.adjust_score("sustainability", float(vcfg.get("sustainability_bonus", 0)) * 0.4)
+	EventBus.active_vehicle_switched.emit(vehicle_id)
+	return {"ok": true, "msg": "Purchased & equipped %s!" % vcfg.get("name", vehicle_id)}
 
 
 func equip_multiplier(biz_id: String, mult_id: String) -> Dictionary:
@@ -396,6 +503,18 @@ func _simulate_single_business_day(biz: Dictionary, current_day: int) -> Diction
 	# PMF score blend
 	var pmf_target: float = clampf(float(biz.get("satisfaction", 58.0)) * 0.65 + minf(35.0, float(units_sold) * 1.4), 10.0, 99.0)
 	biz["pmf_score"] = snappedf(lerpf(float(biz.get("pmf_score", 45.0)), pmf_target, 0.35), 0.1)
+
+	# Closed-loop Go-To-Market sales funnel snapshot
+	var aware_cnt: int = int(round(prospects * 1.4)) + (25 if int(GameState.rented_billboards.get(dist_id, 0)) >= current_day else 0)
+	var interested_cnt: int = maxi(units_sold, int(round(prospects * 0.65)))
+	var referrers_cnt: int = int(round(float(units_sold) * (0.28 if float(biz.get("satisfaction", 58.0)) >= 68.0 else 0.08)))
+	biz["funnel"] = {
+		"unaware": maxi(10, 160 - aware_cnt),
+		"aware": aware_cnt,
+		"interested": interested_cnt,
+		"customers": int(biz.get("funnel", {}).get("customers", 0)) + units_sold,
+		"referrers": int(biz.get("funnel", {}).get("referrers", 0)) + referrers_cnt,
+	}
 
 	if net_profit > 0.0:
 		GameState.adjust_score("reputation", 0.8)

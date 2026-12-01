@@ -15,6 +15,8 @@ var _active_biz_list: VBoxContainer
 var _launch_name_in: LineEdit
 var _ind_opt: OptionButton
 var _dist_opt: OptionButton
+var _plot_opt: OptionButton
+var _brand_color_opt: OptionButton
 var _good_opt: OptionButton
 var _mvp_chk: CheckBox
 var _seg_checks: Dictionary = {}
@@ -151,6 +153,19 @@ func _build_tab_ventures() -> void:
 		_dist_opt.add_item("%s (Rent %.2fx)" % [dist.get("name", ""), float(dist.get("rent_multiplier", 1.0))])
 	form.add_child(_dist_opt)
 
+	form.add_child(_lbl("3D Storefront Plot:"))
+	_plot_opt = OptionButton.new()
+	_refresh_plot_options()
+	form.add_child(_plot_opt)
+
+	form.add_child(_lbl("Brand Neon Color:"))
+	_brand_color_opt = OptionButton.new()
+	_brand_color_opt.add_item("Vice Teal")
+	_brand_color_opt.add_item("Sunset Coral")
+	_brand_color_opt.add_item("Electric Gold")
+	_brand_color_opt.add_item("Emerald Mint")
+	form.add_child(_brand_color_opt)
+
 	form.add_child(_lbl("Core Product / Service:"))
 	_good_opt = OptionButton.new()
 	form.add_child(_good_opt)
@@ -254,6 +269,25 @@ func _build_tab_operations() -> void:
 	core_btn.pressed.connect(_on_upgrade_core)
 	v.add_child(core_btn)
 
+	var street_ops := HBoxContainer.new()
+	street_ops.add_theme_constant_override("separation", 8)
+	v.add_child(street_ops)
+
+	var concierge_btn := Button.new()
+	concierge_btn.text = "Start Concierge MVP Delivery (3 crates -> +$ & +8% PMF)"
+	concierge_btn.pressed.connect(_on_start_concierge_delivery)
+	street_ops.add_child(concierge_btn)
+
+	var unload_btn := Button.new()
+	unload_btn.text = "Unload Vehicle Trunk Stock"
+	unload_btn.pressed.connect(_on_unload_trunk)
+	street_ops.add_child(unload_btn)
+
+	var vanity_btn := Button.new()
+	vanity_btn.text = "Flashy Storefront Remodel ($300)"
+	vanity_btn.pressed.connect(_on_vanity_remodel)
+	street_ops.add_child(vanity_btn)
+
 	v.add_child(_lbl("Operational Levers (Lower Cost & Overhead):"))
 	_levers_box = HBoxContainer.new()
 	_levers_box.add_theme_constant_override("separation", 8)
@@ -348,7 +382,34 @@ func _lbl(txt: String) -> Label:
 func open_hub() -> void:
 	visible = true
 	_feedback_lbl.text = ""
+	_refresh_plot_options()
+	if not GameState.selected_plot_id.is_empty():
+		var pcfg: Dictionary = DataManager.plots_by_id.get(GameState.selected_plot_id, {})
+		var target_dist: String = str(pcfg.get("district_id", ""))
+		for i in range(DataManager.districts.size()):
+			if str(DataManager.districts[i].get("id", "")) == target_dist:
+				_dist_opt.selected = i
+				break
+		for i in range(_plot_opt.item_count):
+			if str(_plot_opt.get_item_metadata(i)) == GameState.selected_plot_id:
+				_plot_opt.selected = i
+				break
+		_tabs.current_tab = 0
+		_feedback_lbl.text = "Selected 3D Property: %s — Configure and Launch below!" % str(pcfg.get("name", ""))
 	refresh()
+
+
+func _refresh_plot_options() -> void:
+	if _plot_opt == null:
+		return
+	_plot_opt.clear()
+	_plot_opt.add_item("Auto-Assign Available Plot in District")
+	_plot_opt.set_item_metadata(0, "")
+	for p in DataManager.plots:
+		var pid: String = str(p.get("id", ""))
+		if BusinessEngine.get_business_for_plot(pid).is_empty():
+			_plot_opt.add_item("%s (%s)" % [p.get("name", pid), p.get("district_id", "")])
+			_plot_opt.set_item_metadata(_plot_opt.item_count - 1, pid)
 
 
 func refresh() -> void:
@@ -426,9 +487,11 @@ func _refresh_selected_business_tabs() -> void:
 	for s in _edit_seg_checks.keys():
 		(_edit_seg_checks[s] as CheckBox).button_pressed = s in segs
 
+	var funnel: Dictionary = biz.get("funnel", {})
 	_econ_summary_lbl.text = (
 		"Venture: %s | Market Price: $%.2f | Rival Price: $%.2f | Unit Cost: $%.2f\n" +
-		"Unit Margin: $%.2f (%.1f%%) | Break-Even: %d units/day | CAC: $%.2f | LTV: $%.2f | LTV:CAC = %.2fx"
+		"Unit Margin: $%.2f (%.1f%%) | Break-Even: %d units/day | CAC: $%.2f | LTV: $%.2f | LTV:CAC = %.2fx\n" +
+		"GTM Funnel -> Unaware: %d | Aware: %d | Interested: %d | Customers: %d | Referrers: %d"
 	) % [
 		biz.get("name", ""),
 		float(market.get("market_price", 20.0)),
@@ -440,6 +503,11 @@ func _refresh_selected_business_tabs() -> void:
 		float(biz.get("cac", 5.0)),
 		float(biz.get("ltv", 25.0)),
 		float(snap.get("ltv_cac_ratio", 0.0)),
+		int(funnel.get("unaware", 0)),
+		int(funnel.get("aware", 0)),
+		int(funnel.get("interested", 0)),
+		int(funnel.get("customers", 0)),
+		int(funnel.get("referrers", 0)),
 	]
 
 	var stock: int = int(biz.get("inventory", {}).get(good_id, 0))
@@ -529,15 +597,48 @@ func _on_launch_venture() -> void:
 	for s in _seg_checks.keys():
 		if (_seg_checks[s] as CheckBox).button_pressed:
 			segs.append(s)
-	var res: Dictionary = BusinessEngine.create_business(_launch_name_in.text, ind_id, dist_id, good_id, _mvp_chk.button_pressed, segs)
+	var plot_id: String = str(_plot_opt.get_item_metadata(_plot_opt.selected)) if _plot_opt != null else ""
+	var brand_palette: Array = [
+		[0.16, 0.80, 0.78],
+		[0.95, 0.42, 0.54],
+		[0.96, 0.78, 0.24],
+		[0.24, 0.78, 0.48],
+	]
+	var bcol: Array = brand_palette[_brand_color_opt.selected] if _brand_color_opt != null else [0.16, 0.80, 0.78]
+	var res: Dictionary = BusinessEngine.create_business(_launch_name_in.text, ind_id, dist_id, good_id, _mvp_chk.button_pressed, segs, plot_id, bcol)
 	if res.get("ok", false):
 		_selected_biz_id = str(res["business"].get("id", ""))
+		GameState.selected_plot_id = ""
+		_refresh_plot_options()
 		_launch_name_in.text = ""
-		_feedback_lbl.text = "Launched %s!" % res["business"].get("name", "")
+		_feedback_lbl.text = "Launched %s! Look for your branded storefront in the 3D city." % res["business"].get("name", "")
 		AudioManager.play_sfx("cash")
 		MissionEngine.evaluate_progress()
 	else:
 		_feedback_lbl.text = str(res.get("error", "Launch failed."))
+	refresh()
+
+
+func _on_start_concierge_delivery() -> void:
+	AudioManager.play_sfx("click")
+	var res: Dictionary = LearningEngine.start_concierge_delivery(_selected_biz_id)
+	if res.get("ok", false):
+		close_hub()
+	else:
+		_feedback_lbl.text = str(res.get("error", "Unable to start delivery."))
+
+
+func _on_unload_trunk() -> void:
+	AudioManager.play_sfx("click")
+	var res: Dictionary = BusinessEngine.unload_trunk_to_business(_selected_biz_id)
+	_feedback_lbl.text = "Unloaded +%d crates from trunk!" % int(res.get("unloaded", 0)) if res.get("ok", false) else str(res.get("error", ""))
+	refresh()
+
+
+func _on_vanity_remodel() -> void:
+	AudioManager.play_sfx("click")
+	var res: Dictionary = BusinessEngine.apply_vanity_remodel(_selected_biz_id)
+	_feedback_lbl.text = str(res.get("msg", res.get("error", "")))
 	refresh()
 
 

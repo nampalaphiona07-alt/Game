@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0.0",
+  "vehicles": [
+    {
+      "id": "scooter_starter",
+      "name": "Volt E-Scooter",
+      "vehicle_class": "scooter",
+      "price": 0.0,
+      "max_speed": 22.0,
+      "accel": 28.0,
+      "turn_speed": 3.0,
+      "cargo_capacity": 6,
+      "cold_chain": false,
+      "sustainability_bonus": 8,
+      "color": [0.16, 0.80, 0.72],
+      "description": "Nimble electric scooter for quick neighborhood customer discovery and small MVP runs."
+    },
+    {
+      "id": "city_hatch",
+      "name": "Breeze Coastal Coupe",
+      "vehicle_class": "car",
+      "price": 650.0,
+      "max_speed": 33.0,
+      "accel": 32.0,
+      "turn_speed": 2.7,
+      "cargo_capacity": 10,
+      "cold_chain": false,
+      "sustainability_bonus": 4,
+      "color": [0.95, 0.38, 0.56],
+      "description": "Fast Vice-coast coupe for rapid cross-city B2B meetings, scouting, and courier drops."
+    },
+    {
+      "id": "delivery_van",
+      "name": "Meridian Delivery Van",
+      "vehicle_class": "van",
+      "price": 1200.0,
+      "max_speed": 28.0,
+      "accel": 25.0,
+      "turn_speed": 2.3,
+      "cargo_capacity": 28,
+      "cold_chain": false,
+      "sustainability_bonus": 5,
+      "color": [0.94, 0.64, 0.22],
+      "description": "Reliable commercial cargo van for wholesale restocking and multi-stop city deliveries."
+    },
+    {
+      "id": "reefer_truck",
+      "name": "FrostLine Cold-Chain Truck",
+      "vehicle_class": "truck",
+      "price": 2100.0,
+      "max_speed": 25.0,
+      "accel": 21.0,
+      "turn_speed": 2.0,
+      "cargo_capacity": 48,
+      "cold_chain": true,
+      "sustainability_bonus": 7,
+      "color": [0.30, 0.72, 0.94],
+      "description": "Insulated refrigerated truck that prevents spoilage on produce & hospitality cargo."
+    },
+    {
+      "id": "eco_hauler",
+      "name": "Aurelia Heavy Eco-Hauler",
+      "vehicle_class": "hauler",
+      "price": 3200.0,
+      "max_speed": 23.0,
+      "accel": 18.0,
+      "turn_speed": 1.8,
+      "cargo_capacity": 85,
+      "cold_chain": true,
+      "sustainability_bonus": 12,
+      "color": [0.24, 0.76, 0.46],
+      "description": "Zero-emission freight hauler built for Ironworks, Quarry Ridge, and Port Aurelia trade."
+    }
+  ]
+}
