@@ -32,6 +32,14 @@ var foundation_grants_won: Array = []
 var pitch_best_score: float = 0.0
 var negotiations_won: Dictionary = {}
 var chronicle_headline: String = "RUNWAY CHRONICLE: Welcome to Runway City — talk to 3 locals before building!"
+var heat_level: int = 0  # 0-5 City Compliance Heat Stars
+var heat_decay_timer: float = 0.0
+var briefcases_collected: Dictionary = {}
+var stunt_jumps_completed: Dictionary = {}
+var vehicle_mission: Dictionary = {}
+var vehicle_streak: int = 0
+var payphone_contract: Dictionary = {}
+var import_export_completed: Array = []
 
 var player_position: Vector3 = Vector3(-70.0, 1.0, -64.0)
 var current_district_id: String = "oakwood_commons"
@@ -125,6 +133,14 @@ func reset_new_game(p_name: String = "Alex Mercer", background: String = "Balanc
 	pitch_best_score = 0.0
 	negotiations_won.clear()
 	chronicle_headline = "RUNWAY CHRONICLE: Spring opens across Runway City — Oakwood & Harborfront foot traffic steady."
+	heat_level = 0
+	heat_decay_timer = 0.0
+	briefcases_collected.clear()
+	stunt_jumps_completed.clear()
+	vehicle_mission.clear()
+	vehicle_streak = 0
+	payphone_contract.clear()
+	import_export_completed.clear()
 	player_position = Vector3(-70.0, 1.0, -64.0)
 	current_district_id = "oakwood_commons"
 	visited_districts = {"oakwood_commons": true}
@@ -277,6 +293,30 @@ func has_cold_chain_vehicle() -> bool:
 	return bool(vcfg.get("cold_chain", false))
 
 
+func add_heat(stars: int = 1, reason: String = "") -> void:
+	var old_h: int = heat_level
+	heat_level = clampi(heat_level + stars, 0, 5)
+	heat_decay_timer = 22.0
+	if heat_level != old_h:
+		EventBus.heat_changed.emit(heat_level)
+		if not reason.is_empty():
+			EventBus.toast_requested.emit("Compliance Heat %d★!" % heat_level, reason, "alert")
+
+
+func reduce_heat(stars: int = 1) -> void:
+	var old_h: int = heat_level
+	heat_level = clampi(heat_level - stars, 0, 5)
+	if heat_level != old_h:
+		EventBus.heat_changed.emit(heat_level)
+
+
+func clear_heat() -> void:
+	if heat_level > 0:
+		heat_level = 0
+		heat_decay_timer = 0.0
+		EventBus.heat_changed.emit(0)
+
+
 func mark_district_visited(district_id: String) -> void:
 	if district_id.is_empty():
 		return
@@ -376,6 +416,11 @@ func serialize() -> Dictionary:
 		"pitch_best_score": pitch_best_score,
 		"negotiations_won": negotiations_won.duplicate(true),
 		"chronicle_headline": chronicle_headline,
+		"heat_level": heat_level,
+		"briefcases_collected": briefcases_collected.duplicate(true),
+		"stunt_jumps_completed": stunt_jumps_completed.duplicate(true),
+		"vehicle_streak": vehicle_streak,
+		"import_export_completed": import_export_completed.duplicate(),
 		"player_position": [player_position.x, player_position.y, player_position.z],
 		"current_district_id": current_district_id,
 		"visited_districts": visited_districts.duplicate(true),
@@ -427,6 +472,11 @@ func deserialize(data: Dictionary) -> void:
 	pitch_best_score = float(data.get("pitch_best_score", 0.0))
 	negotiations_won = data.get("negotiations_won", {}).duplicate(true)
 	chronicle_headline = str(data.get("chronicle_headline", chronicle_headline))
+	heat_level = clampi(int(data.get("heat_level", 0)), 0, 5)
+	briefcases_collected = data.get("briefcases_collected", {}).duplicate(true)
+	stunt_jumps_completed = data.get("stunt_jumps_completed", {}).duplicate(true)
+	vehicle_streak = int(data.get("vehicle_streak", 0))
+	import_export_completed = data.get("import_export_completed", []).duplicate()
 	var pos_arr: Array = data.get("player_position", [-70.0, 1.0, -64.0])
 	if pos_arr.size() >= 3:
 		player_position = Vector3(float(pos_arr[0]), float(pos_arr[1]), float(pos_arr[2]))

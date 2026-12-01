@@ -235,7 +235,7 @@ func _scan_interactables() -> void:
 		prompt = "[E] " + str(_nearest_interactable.get_interact_prompt())
 	elif in_vehicle != null:
 		var cargo_txt: String = " | Trunk: %d/%d" % [GameState.get_cargo_total(), GameState.get_vehicle_cargo_capacity()]
-		prompt = "[F] Exit Vehicle | [R] Radio | [Space] Drift" + cargo_txt
+		prompt = "[F] Exit | [G] Gig Fare | [R] Radio | [H] Horn | [Space] Drift" + cargo_txt
 	elif _nearest_vehicle != null:
 		prompt = "[F] Drive " + str(_nearest_vehicle.get("vehicle_name"))
 	EventBus.interaction_prompt_changed.emit(prompt)

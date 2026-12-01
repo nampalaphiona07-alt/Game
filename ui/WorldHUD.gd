@@ -14,6 +14,7 @@ const NegotiationScript := preload("res://ui/NegotiationUI.gd")
 const PitchSimScript := preload("res://ui/PitchSimulatorUI.gd")
 
 var _top_stats_lbl: Label
+var _heat_lbl: Label
 var _chronicle_lbl: Label
 var _mission_title_lbl: Label
 var _mission_body_lbl: Label
@@ -94,6 +95,10 @@ func _build_hud() -> void:
 	_top_stats_lbl = Label.new()
 	_top_stats_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	th.add_child(_top_stats_lbl)
+
+	_heat_lbl = Label.new()
+	_heat_lbl.modulate = Color(1.0, 0.82, 0.28)
+	th.add_child(_heat_lbl)
 
 	var next_day_btn := Button.new()
 	next_day_btn.text = "Advance Day (+1)"
@@ -344,6 +349,11 @@ func _connect_signals() -> void:
 	)
 	EventBus.reflection_report_ready.connect(_on_reflection_ready)
 	EventBus.delivery_mission_updated.connect(func(_d: Dictionary) -> void: _refresh_hud())
+	EventBus.vehicle_mission_updated.connect(func(_m: Dictionary) -> void: _refresh_hud())
+	EventBus.heat_changed.connect(func(_s: int) -> void: _refresh_hud())
+	EventBus.briefcase_collected.connect(func(_c: int, _t: int) -> void: _refresh_hud())
+	EventBus.stunt_jump_landed.connect(func(_c: int, _b: float) -> void: _refresh_hud())
+	EventBus.vehicle_hp_changed.connect(func(_h: float, _m: float) -> void: _refresh_hud())
 	EventBus.interaction_prompt_changed.connect(func(txt: String) -> void: _prompt_lbl.text = txt)
 	EventBus.economy_day_ticked.connect(func(_d: int, _s: Dictionary) -> void: _refresh_hud())
 	EventBus.mission_updated.connect(func(_c: int) -> void: _refresh_hud())
@@ -540,13 +550,22 @@ func _draw_minimap() -> void:
 			var owned: bool = not BusinessEngine.get_business_for_plot(str(p.get("id", ""))).is_empty()
 			_minimap_ctrl.draw_circle(dp, 3.8, Color(0.25, 0.95, 0.55) if owned else Color(0.95, 0.78, 0.25))
 
-	# Active Delivery Beacon
+	# Active Delivery Beacon (Green)
 	if not GameState.active_delivery.is_empty():
 		var ta: Array = GameState.active_delivery.get("target_pos", [0.0, 0.0, 0.0])
 		var tp := center + Vector2((float(ta[0]) - px) * scale_m, (float(ta[2]) - pz) * scale_m)
 		tp.x = clampf(tp.x, 6.0, sz.x - 6.0)
 		tp.y = clampf(tp.y, 6.0, sz.y - 6.0)
 		_minimap_ctrl.draw_circle(tp, 5.5, Color(0.20, 1.0, 0.45))
+
+	# Active Vehicle Gig / Payphone Beacon (Cyan)
+	var gig_data: Dictionary = GameState.vehicle_mission if not GameState.vehicle_mission.is_empty() else GameState.payphone_contract
+	if not gig_data.is_empty():
+		var ga: Array = gig_data.get("target_pos", gig_data.get("pos", [0.0, 0.0, 0.0]))
+		var gp := center + Vector2((float(ga[0]) - px) * scale_m, (float(ga[2]) - pz) * scale_m)
+		gp.x = clampf(gp.x, 6.0, sz.x - 6.0)
+		gp.y = clampf(gp.y, 6.0, sz.y - 6.0)
+		_minimap_ctrl.draw_circle(gp, 5.5, Color(0.22, 0.88, 1.0))
 
 	# Player Heading Arrow on Minimap
 	var yaw: float = 0.0
@@ -564,10 +583,12 @@ func _refresh_hud() -> void:
 		if town_n != null and town_n.player != null and town_n.player.in_vehicle != null:
 			var veh: Node3D = town_n.player.in_vehicle
 			var mph: int = int(round(absf(float(veh.get("_current_speed"))) * 2.1))
+			var v_hp: int = int(round(float(veh.get("hp"))))
+			var v_mhp: int = maxi(1, int(round(float(veh.get("max_hp")))))
 			var st_names: Array = ["Ambient", "Synth Coast FM", "Founder Talk FM"]
 			var st_txt: String = st_names[GameState.radio_station % 3]
 			var cc_txt: String = " | Cold-Chain" if GameState.has_cold_chain_vehicle() else ""
-			_drive_lbl.text = "%d MPH | Radio: %s%s" % [mph, st_txt, cc_txt]
+			_drive_lbl.text = "%d MPH | HP: %d/%d | Radio: %s%s" % [mph, v_hp, v_mhp, st_txt, cc_txt]
 			_drive_lbl.visible = true
 		else:
 			_drive_lbl.visible = false
@@ -583,6 +604,12 @@ func _refresh_hud() -> void:
 		GameState.get_cargo_total(),
 		GameState.get_vehicle_cargo_capacity(),
 	]
+	if _heat_lbl != null:
+		var stars: String = ""
+		for s_i in range(5):
+			stars += "★" if s_i < GameState.heat_level else "☆"
+		_heat_lbl.text = "Heat: %s | Cases: %d/12 | Jumps: %d/6" % [stars, GameState.briefcases_collected.size(), GameState.stunt_jumps_completed.size()]
+		_heat_lbl.modulate = Color(1.0, 0.35, 0.35) if GameState.heat_level >= 1 else Color(0.85, 0.92, 0.96)
 
 	var prog: Dictionary = MissionEngine.evaluate_progress()
 	if not GameState.active_delivery.is_empty():
@@ -591,6 +618,22 @@ func _refresh_hud() -> void:
 		_mission_body_lbl.text = "Deliver 3 crates to %s for $%.2f (+8%% PMF)!\nFollow the green beacon!" % [
 			str(GameState.active_delivery.get("dest_name", "")),
 			float(GameState.active_delivery.get("payout", 0.0)),
+		]
+	elif not GameState.vehicle_mission.is_empty():
+		var v_left: int = int(ceil(float(GameState.vehicle_mission.get("time_left", 0.0))))
+		_mission_title_lbl.text = "%s (%ds)" % [str(GameState.vehicle_mission.get("mode", "Gig")), v_left]
+		_mission_body_lbl.text = "Drive to %s for $%.0f (Streak x%d)!\nFollow the cyan beacon!" % [
+			str(GameState.vehicle_mission.get("dest_name", "")),
+			float(GameState.vehicle_mission.get("payout", 0.0)),
+			GameState.vehicle_streak + 1,
+		]
+	elif not GameState.payphone_contract.is_empty():
+		var p_left: int = int(ceil(float(GameState.payphone_contract.get("time_left", 0.0))))
+		_mission_title_lbl.text = "PAYPHONE GIG (%ds)" % p_left
+		_mission_body_lbl.text = "%s\nReach %s for $%.0f (Cyan beacon)!" % [
+			str(GameState.payphone_contract.get("title", "")),
+			str(GameState.payphone_contract.get("dest_name", "")),
+			float(GameState.payphone_contract.get("payout", 0.0)),
 		]
 	elif GameState.free_play_mode:
 		_mission_title_lbl.text = "FREE-PLAY MODE — Runway City Empire"

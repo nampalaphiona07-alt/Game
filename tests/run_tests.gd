@@ -114,7 +114,23 @@ func _run_suite() -> void:
 	var grant_res: Dictionary = LearningEngine.apply_foundation_grant("grant_civic_spark", unval_id)
 	_assert(grant_res.get("ok", false), "Foundation grant evaluation executes cleanly")
 
-	# 9. Save & Load Round-Trip
+	# 9. GTA3 Reverse-Engineered Systems: Heat, Vehicle Gigs, Briefcases, Stunt Jumps, Payphones & Import/Export
+	GameState.add_heat(2, "Test heat")
+	_assert(GameState.heat_level == 2, "Compliance Heat stars increment")
+	GameState.reduce_heat(1)
+	_assert(GameState.heat_level == 1, "Compliance Heat stars reduce")
+	var vm_on: Dictionary = LearningEngine.toggle_vehicle_mission("car")
+	_assert(vm_on.get("ok", false) and not GameState.vehicle_mission.is_empty(), "Vehicle Gig starts cleanly")
+	var vm_done: Dictionary = LearningEngine.complete_vehicle_mission()
+	_assert(vm_done.get("ok", false) and GameState.vehicle_streak == 1, "Vehicle Gig completes with streak")
+	var bc_res: Dictionary = LearningEngine.collect_briefcase("case_test")
+	_assert(bc_res.get("ok", false) and GameState.briefcases_collected.size() == 1, "Golden Briefcase pickup tracks cleanly")
+	var sj_res: Dictionary = LearningEngine.record_stunt_jump("jump_test")
+	_assert(sj_res.get("ok", false) and GameState.stunt_jumps_completed.size() == 1, "Stunt Jump logs bonus")
+	var ie_res: Dictionary = LearningEngine.deliver_import_export_vehicle("car")
+	_assert(ie_res.get("ok", false), "Import/Export dock delivery pays out")
+
+	# 10. Save & Load Round-Trip
 	var before_day: int = GameState.day
 	var save_ok: Dictionary = SaveSystem.save_game("headless_ci")
 	_assert(save_ok.get("ok", false), "SaveSystem writes JSON save")
