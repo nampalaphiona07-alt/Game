@@ -2,7 +2,7 @@ extends CharacterBody3D
 ## Simulated NPC character with state machine (WANDER, IDLE, SHOPPING, TALKING),
 ## role-based visuals, 3D nameplate, and interaction support.
 
-enum State { IDLE, WANDER, TALKING }
+enum State { IDLE, WANDER, SHOPPING, TALKING }
 
 var npc_id: String = ""
 var npc_name: String = "Citizen"
@@ -16,6 +16,9 @@ var badge_color: Color = Color(0.35, 0.74, 0.46)
 
 var _state: State = State.IDLE
 var _state_timer: float = 2.0
+var _shop_cooldown: float = 12.0
+var _target_plot: Node3D = null
+var _target_biz_id: String = ""
 var _wander_target: Vector3 = Vector3.ZERO
 var _rng := RandomNumberGenerator.new()
 
@@ -98,14 +101,49 @@ func _physics_process(delta: float) -> void:
 	if is_named_npc:
 		return
 	_state_timer -= delta
+	_shop_cooldown -= delta
 	if _state == State.TALKING:
 		if _state_timer <= 0.0:
 			_state = State.IDLE
 			_state_timer = 1.5
 		return
 
+	if _state == State.SHOPPING:
+		if _target_plot == null or not is_instance_valid(_target_plot) or _state_timer <= 0.0:
+			_state = State.IDLE
+			_state_timer = 2.0
+			return
+		var door_pos: Vector3 = _target_plot.global_position + Vector3(0.0, 0.0, 3.8)
+		var to_door: Vector3 = door_pos - global_position
+		to_door.y = 0.0
+		if to_door.length() < 1.3:
+			var res: Dictionary = BusinessEngine.process_live_street_purchase(_target_biz_id)
+			if not res.get("ok", false) and _target_plot.has_method("spawn_sale_popup"):
+				_target_plot.spawn_sale_popup(str(res.get("reason", "")), Color(0.96, 0.65, 0.25))
+			_state = State.IDLE
+			_state_timer = _rng.randf_range(3.0, 6.0)
+			_shop_cooldown = _rng.randf_range(16.0, 28.0)
+			velocity = Vector3.ZERO
+		else:
+			var dir_s: Vector3 = to_door.normalized()
+			velocity.x = dir_s.x * 2.8
+			velocity.z = dir_s.z * 2.8
+			move_and_slide()
+		return
+
 	if _state == State.IDLE:
 		if _state_timer <= 0.0:
+			# Periodically visit a nearby claimed player VenturePlot
+			if _shop_cooldown <= 0.0 and not BusinessEngine.businesses.is_empty():
+				for p_node in get_tree().get_nodes_in_group("venture_plots"):
+					if p_node.global_position.distance_to(global_position) < 34.0:
+						var pbiz: Dictionary = BusinessEngine.get_business_for_plot(p_node.plot_id)
+						if not pbiz.is_empty():
+							_target_plot = p_node
+							_target_biz_id = str(pbiz.get("id", ""))
+							_state = State.SHOPPING
+							_state_timer = 10.0
+							return
 			_state = State.WANDER
 			_state_timer = _rng.randf_range(3.0, 6.0)
 			_wander_target = home_pos + Vector3(_rng.randf_range(-14.0, 14.0), 0.0, _rng.randf_range(-14.0, 14.0))

@@ -152,6 +152,41 @@ func evaluate_business_context(biz: Dictionary, market_entry: Dictionary, curren
 	if GameState.concierge_deliveries_completed >= 1:
 		demand_mult *= 1.10
 
+	# 12. Co-Founder Equity Alignment (Harvard i-lab Team Dynamics)
+	var cofounder: Dictionary = biz.get("cofounder", {})
+	if not cofounder.is_empty():
+		var eq_pct: float = float(cofounder.get("equity_pct", 50.0))
+		if eq_pct < 25.0:
+			quality_delta -= 6.0
+			_maybe_trigger_rule("RULE_LOPSIDED_COFOUNDER", biz, current_day, {
+				"equity_pct": str(int(eq_pct)),
+				"business_name": biz.get("name", "Venture"),
+			}, triggered_reports)
+		else:
+			demand_mult *= 1.12
+			quality_delta += 4.0
+
+	# 13. Symbolic Pilot Fee vs Free Pilot Trap (Harvard i-lab Sales)
+	if str(biz.get("pilot_mode", "")) == "free":
+		demand_mult *= 0.88
+		_maybe_trigger_rule("RULE_FREE_PILOT_TRAP", biz, current_day, {
+			"business_name": biz.get("name", "Venture"),
+		}, triggered_reports)
+	elif str(biz.get("pilot_mode", "")) == "symbolic":
+		demand_mult *= 1.14
+		satisfaction_delta += 3.0
+
+	# 14. Narrow 'Hell Yes' Beachhead Focus (Harvard i-lab Find PMF)
+	var beachhead_focus: String = str(biz.get("beachhead_focus", ""))
+	if not beachhead_focus.is_empty() and beachhead_focus != "everyone":
+		marketing_mult *= 1.25
+		demand_mult *= 1.12
+	elif beachhead_focus == "everyone" and pmf_score < 60.0:
+		demand_mult *= 0.85
+		_maybe_trigger_rule("RULE_BROAD_BEACHHEAD", biz, current_day, {
+			"business_name": biz.get("name", "Venture"),
+		}, triggered_reports)
+
 	return {
 		"demand_multiplier": snappedf(clampf(demand_mult, 0.25, 2.5), 0.01),
 		"cost_multiplier": snappedf(clampf(cost_mult, 0.65, 1.75), 0.01),
@@ -226,6 +261,15 @@ func _build_report(rule_id: String, current_day: int, vars_map: Dictionary) -> D
 		"relevant_principle": rule.get("relevant_principle", ""),
 		"alternatives": rule.get("alternatives", []).duplicate(),
 	}
+
+
+func trigger_spoilage_rule(biz: Dictionary, good_name: String, spoiled_units: int, current_day: int) -> void:
+	var reports: Array = []
+	_maybe_trigger_rule("RULE_PERISHABLE_SPOILAGE", biz, current_day, {
+		"good_name": good_name,
+		"business_name": biz.get("name", "Venture"),
+		"spoiled_units": str(spoiled_units),
+	}, reports)
 
 
 func serialize() -> Dictionary:

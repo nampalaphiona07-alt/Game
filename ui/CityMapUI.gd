@@ -6,6 +6,7 @@ signal closed
 
 var _list_box: VBoxContainer
 var _macro_lbl: Label
+var _map_canvas: Control
 
 
 func _ready() -> void:
@@ -14,16 +15,16 @@ func _ready() -> void:
 
 
 func _build_ui() -> void:
-	custom_minimum_size = Vector2(900, 560)
+	custom_minimum_size = Vector2(980, 580)
 	set_anchors_preset(Control.PRESET_CENTER)
-	offset_left = -450
-	offset_right = 450
-	offset_top = -280
-	offset_bottom = 280
+	offset_left = -490
+	offset_right = 490
+	offset_top = -290
+	offset_bottom = 290
 
 	var margin := MarginContainer.new()
 	for side in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
-		margin.add_theme_constant_override(side, 20)
+		margin.add_theme_constant_override(side, 18)
 	add_child(margin)
 
 	var vbox := VBoxContainer.new()
@@ -33,7 +34,7 @@ func _build_ui() -> void:
 	var top := HBoxContainer.new()
 	vbox.add_child(top)
 	var title := Label.new()
-	title.text = "Runway City — District Directory & Transit Map"
+	title.text = "Runway City — Interactive Blueprint & Transit Map"
 	title.add_theme_font_size_override("font_size", 22)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(title)
@@ -47,9 +48,23 @@ func _build_ui() -> void:
 	_macro_lbl.modulate = Color(0.80, 0.92, 1.0)
 	vbox.add_child(_macro_lbl)
 
+	var split := HBoxContainer.new()
+	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	split.add_theme_constant_override("separation", 12)
+	vbox.add_child(split)
+
+	var map_bg := PanelContainer.new()
+	map_bg.custom_minimum_size = Vector2(430, 440)
+	_map_canvas = Control.new()
+	_map_canvas.custom_minimum_size = Vector2(420, 430)
+	_map_canvas.draw.connect(_draw_blueprint_map)
+	map_bg.add_child(_map_canvas)
+	split.add_child(map_bg)
+
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	vbox.add_child(scroll)
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	split.add_child(scroll)
 
 	_list_box = VBoxContainer.new()
 	_list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -57,9 +72,59 @@ func _build_ui() -> void:
 	scroll.add_child(_list_box)
 
 
+func _world_to_map(wx: float, wz: float) -> Vector2:
+	var nx: float = clampf((wx + 125.0) / 250.0, 0.04, 0.96)
+	var nz: float = clampf((wz + 125.0) / 310.0, 0.04, 0.96)
+	return Vector2(nx * 410.0, nz * 420.0)
+
+
+func _draw_blueprint_map() -> void:
+	if _map_canvas == null:
+		return
+	_map_canvas.draw_rect(Rect2(Vector2.ZERO, Vector2(420, 430)), Color(0.08, 0.14, 0.22))
+	# Coastline ocean at bottom (Port Aurelia)
+	_map_canvas.draw_rect(Rect2(Vector2(0, 368), Vector2(420, 62)), Color(0.10, 0.34, 0.56))
+	# Avenue grid lines
+	for coord in [-105.0, -36.0, 36.0, 108.0]:
+		var p_h: Vector2 = _world_to_map(-120.0, coord)
+		var p_h2: Vector2 = _world_to_map(120.0, coord)
+		_map_canvas.draw_line(p_h, p_h2, Color(0.32, 0.38, 0.48), 3.0)
+		var p_v: Vector2 = _world_to_map(coord, -120.0)
+		var p_v2: Vector2 = _world_to_map(coord, 160.0)
+		_map_canvas.draw_line(p_v, p_v2, Color(0.32, 0.38, 0.48), 3.0)
+
+	# Districts
+	for dist in DataManager.districts:
+		var c_arr: Array = dist.get("center", [0.0, 0.0, 0.0])
+		var col_arr: Array = dist.get("color", [0.5, 0.5, 0.5])
+		var mp: Vector2 = _world_to_map(float(c_arr[0]), float(c_arr[2]))
+		var dcol := Color(float(col_arr[0]), float(col_arr[1]), float(col_arr[2]), 0.45)
+		_map_canvas.draw_rect(Rect2(mp - Vector2(28, 22), Vector2(56, 44)), dcol)
+		_map_canvas.draw_string(ThemeDB.fallback_font, mp + Vector2(-26, 4), str(dist.get("name", "")).left(9), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.95, 0.98, 1.0))
+
+	# Claimed Businesses ($) & Unclaimed FOR LEASE dots
+	for p in DataManager.plots:
+		var pa: Array = p.get("pos", [0.0, 0.0, 0.0])
+		var pp: Vector2 = _world_to_map(float(pa[0]), float(pa[2]))
+		var owned: bool = not BusinessEngine.get_business_for_plot(str(p.get("id", ""))).is_empty()
+		_map_canvas.draw_circle(pp, 4.5, Color(0.25, 0.95, 0.55) if owned else Color(0.95, 0.78, 0.25))
+
+	# Active Delivery Target
+	if not GameState.active_delivery.is_empty():
+		var ta: Array = GameState.active_delivery.get("target_pos", [0.0, 0.0, 0.0])
+		var tp: Vector2 = _world_to_map(float(ta[0]), float(ta[2]))
+		_map_canvas.draw_circle(tp, 7.0, Color(0.20, 1.0, 0.45))
+
+	# Player position dot
+	var p_pos: Vector2 = _world_to_map(GameState.player_position.x, GameState.player_position.z)
+	_map_canvas.draw_circle(p_pos, 6.0, Color(1.0, 0.35, 0.55))
+
+
 func open_map() -> void:
 	visible = true
 	refresh()
+	if _map_canvas != null:
+		_map_canvas.queue_redraw()
 
 
 func refresh() -> void:

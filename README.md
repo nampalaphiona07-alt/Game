@@ -12,11 +12,11 @@ A ready-to-extract archive is also included at `RunwayCity_Godot_Project.zip`.
 ## Controls
 - **WASD / Arrow Keys**: Move / Drive (Hold **Shift** to sprint, **Space** to jump or handbrake drift in vehicles)
 - **Right-Click Drag**: Orbit camera | **Mouse Wheel**: Zoom
-- **E**: Talk to NPCs, lease `FOR LEASE` 3D storefronts, unload trunk at your shop, mystery-shop MetroMart, rent billboards, visit Runway Motors Dealership, enter/exit buildings
-- **F**: Board or exit nearby vehicles | **R**: Cycle in-car **Runway FM** radio (`Synth Coast FM` / `Founder Talk Radio`)
-- **B**: Business Hub (Launch ventures onto 3D plots across 13 sectors, Concierge MVP deliveries, GTM funnel, Unit Economics, Levers/Multipliers, Team)
+- **E**: Talk to NPCs (including multi-round BATNA Negotiations & 40s Pitch Simulator), lease `FOR LEASE` 3D storefronts, open Street Quick Menu / sweep register / unload trunk at your shop, pick wholesale cargo at Docks, mystery-shop MetroMart, rent billboards, visit Runway Motors Dealership, enter 6 tailored building interiors
+- **F**: Board or exit nearby vehicles | **R**: Cycle in-car **Runway FM** radio (`Synth Coast FM` / `Founder Talk Radio`) | **H**: Car horn
+- **B**: Business Hub (Launch ventures onto 3D plots across 13 sectors, Cold-Chain, Symbolic vs Free Pilots, Beachhead Focus, Foundation Grants, Co-Founder Equity Splits, Concierge MVP deliveries)
 - **T**: Visual Strategy & Brainstorming Board + **2x2 Competitive Positioning Matrix**
-- **M**: City District Map & Transit
+- **M**: Interactive 2D Blueprint City Map & Transit | **Corner Minimap Radar** always live in HUD
 - **J**: Learning Journal (Curriculum mastery, reference cards, reflective decision diagnostics)
 - **Esc**: Pause & Save Menu
 

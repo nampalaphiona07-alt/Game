@@ -8,14 +8,22 @@ const DialogueScript := preload("res://ui/DialogueUI.gd")
 const JournalScript := preload("res://ui/LearningJournalUI.gd")
 const CityMapScript := preload("res://ui/CityMapUI.gd")
 const DealershipScript := preload("res://ui/DealershipUI.gd")
+const ShopQuickScript := preload("res://ui/ShopQuickMenu.gd")
+const DockPickerScript := preload("res://ui/DockPickerUI.gd")
+const NegotiationScript := preload("res://ui/NegotiationUI.gd")
+const PitchSimScript := preload("res://ui/PitchSimulatorUI.gd")
 
 var _top_stats_lbl: Label
+var _chronicle_lbl: Label
 var _mission_title_lbl: Label
 var _mission_body_lbl: Label
 var _score_mini_lbl: Label
 var _prompt_lbl: Label
 var _toast_lbl: Label
 var _toast_timer: float = 0.0
+var _minimap_ctrl: Control
+var _diag_panel: PanelContainer
+var _diag_lbl: Label
 
 var _biz_hub: PanelContainer
 var _strat_board: PanelContainer
@@ -23,6 +31,10 @@ var _dialogue_ui: PanelContainer
 var _journal_ui: PanelContainer
 var _map_ui: PanelContainer
 var _dealership_ui: PanelContainer
+var _shop_quick_ui: PanelContainer
+var _dock_picker_ui: PanelContainer
+var _negotiation_ui: PanelContainer
+var _pitch_sim_ui: PanelContainer
 var _pause_panel: PanelContainer
 
 
@@ -56,9 +68,19 @@ func _build_hud() -> void:
 	next_day_btn.pressed.connect(_on_advance_day_pressed)
 	th.add_child(next_day_btn)
 
+	# Runway Chronicle News Ticker strip
+	_chronicle_lbl = Label.new()
+	_chronicle_lbl.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_chronicle_lbl.offset_top = 48
+	_chronicle_lbl.offset_bottom = 68
+	_chronicle_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_chronicle_lbl.modulate = Color(0.68, 0.94, 0.96)
+	_chronicle_lbl.text = GameState.chronicle_headline
+	add_child(_chronicle_lbl)
+
 	# Left Mission Tracker Card
 	var m_panel := PanelContainer.new()
-	m_panel.position = Vector2(14, 62)
+	m_panel.position = Vector2(14, 72)
 	m_panel.custom_minimum_size = Vector2(340, 210)
 	add_child(m_panel)
 
@@ -156,6 +178,55 @@ func _build_hud() -> void:
 	_dealership_ui.closed.connect(_on_modal_closed)
 	add_child(_dealership_ui)
 
+	_shop_quick_ui = ShopQuickScript.new()
+	_shop_quick_ui.closed.connect(_on_modal_closed)
+	add_child(_shop_quick_ui)
+
+	_dock_picker_ui = DockPickerScript.new()
+	_dock_picker_ui.closed.connect(_on_modal_closed)
+	add_child(_dock_picker_ui)
+
+	_negotiation_ui = NegotiationScript.new()
+	_negotiation_ui.closed.connect(_on_modal_closed)
+	add_child(_negotiation_ui)
+
+	_pitch_sim_ui = PitchSimScript.new()
+	_pitch_sim_ui.closed.connect(_on_modal_closed)
+	add_child(_pitch_sim_ui)
+
+	# Live Corner Minimap Radar (bottom-right)
+	var mini_wrap := PanelContainer.new()
+	mini_wrap.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	mini_wrap.offset_left = -196
+	mini_wrap.offset_top = -236
+	mini_wrap.offset_right = -14
+	mini_wrap.offset_bottom = -54
+	_minimap_ctrl = Control.new()
+	_minimap_ctrl.custom_minimum_size = Vector2(174, 174)
+	_minimap_ctrl.draw.connect(_draw_minimap)
+	mini_wrap.add_child(_minimap_ctrl)
+	add_child(mini_wrap)
+
+	# Instant Diagnostic Reflection Card (bottom-left above hotbar)
+	_diag_panel = PanelContainer.new()
+	_diag_panel.visible = false
+	_diag_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_diag_panel.offset_left = 14
+	_diag_panel.offset_top = -180
+	_diag_panel.offset_right = 410
+	_diag_panel.offset_bottom = -56
+	var dv := VBoxContainer.new()
+	_diag_panel.add_child(dv)
+	_diag_lbl = Label.new()
+	_diag_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_diag_lbl.modulate = Color(1.0, 0.88, 0.55)
+	dv.add_child(_diag_lbl)
+	var d_ok := Button.new()
+	d_ok.text = "Dismiss Diagnostic"
+	d_ok.pressed.connect(func() -> void: _diag_panel.visible = false)
+	dv.add_child(d_ok)
+	add_child(_diag_panel)
+
 	_build_pause_panel()
 
 
@@ -219,6 +290,15 @@ func _connect_signals() -> void:
 	EventBus.ui_panel_requested.connect(_open_panel_by_name)
 	EventBus.plot_lease_requested.connect(func(_pid: String) -> void: _open_panel_by_name("business_hub"))
 	EventBus.dealership_requested.connect(func() -> void: _open_panel_by_name("dealership"))
+	EventBus.shop_quick_menu_requested.connect(_on_shop_quick_requested)
+	EventBus.dock_picker_requested.connect(_on_dock_picker_requested)
+	EventBus.negotiation_requested.connect(_on_negotiation_requested)
+	EventBus.pitch_simulator_requested.connect(_on_pitch_sim_requested)
+	EventBus.chronicle_updated.connect(func(h: String) -> void:
+		if _chronicle_lbl != null:
+			_chronicle_lbl.text = h
+	)
+	EventBus.reflection_report_ready.connect(_on_reflection_ready)
 	EventBus.delivery_mission_updated.connect(func(_d: Dictionary) -> void: _refresh_hud())
 	EventBus.interaction_prompt_changed.connect(func(txt: String) -> void: _prompt_lbl.text = txt)
 	EventBus.economy_day_ticked.connect(func(_d: int, _s: Dictionary) -> void: _refresh_hud())
@@ -288,6 +368,43 @@ func _on_dialogue_requested(npc_id: String, npc_name: String, dialogue_id: Strin
 	_set_town_modal(true)
 
 
+func _on_shop_quick_requested(biz_id: String) -> void:
+	_close_all_modals()
+	_shop_quick_ui.open_for_business(biz_id)
+	_set_town_modal(true)
+
+
+func _on_dock_picker_requested(dock_name: String) -> void:
+	_close_all_modals()
+	_dock_picker_ui.open_picker(dock_name)
+	_set_town_modal(true)
+
+
+func _on_negotiation_requested(npc_id: String) -> void:
+	_close_all_modals()
+	_negotiation_ui.open_negotiation(npc_id)
+	_set_town_modal(true)
+
+
+func _on_pitch_sim_requested() -> void:
+	_close_all_modals()
+	_pitch_sim_ui.open_sim()
+	_set_town_modal(true)
+
+
+func _on_reflection_ready(report: Dictionary) -> void:
+	if _diag_panel == null or _diag_lbl == null:
+		return
+	var alts: Array = report.get("alternatives", [])
+	var alt_txt: String = str(alts[0]) if not alts.is_empty() else ""
+	_diag_lbl.text = "DIAGNOSTIC: %s\nPrinciple: %s\nFix: %s" % [
+		str(report.get("title", "")),
+		str(report.get("relevant_principle", "")),
+		alt_txt,
+	]
+	_diag_panel.visible = true
+
+
 func _close_all_modals() -> void:
 	var any_was_open: bool = (
 		_biz_hub.visible
@@ -296,6 +413,10 @@ func _close_all_modals() -> void:
 		or _journal_ui.visible
 		or _map_ui.visible
 		or _dealership_ui.visible
+		or _shop_quick_ui.visible
+		or _dock_picker_ui.visible
+		or _negotiation_ui.visible
+		or _pitch_sim_ui.visible
 		or _pause_panel.visible
 	)
 	_biz_hub.visible = false
@@ -304,6 +425,10 @@ func _close_all_modals() -> void:
 	_journal_ui.visible = false
 	_map_ui.visible = false
 	_dealership_ui.visible = false
+	_shop_quick_ui.visible = false
+	_dock_picker_ui.visible = false
+	_negotiation_ui.visible = false
+	_pitch_sim_ui.visible = false
 	_pause_panel.visible = false
 	if any_was_open:
 		_set_town_modal(false)
@@ -334,6 +459,47 @@ func _process(delta: float) -> void:
 			_toast_lbl.text = ""
 	if Engine.get_process_frames() % 20 == 0:
 		_refresh_hud()
+	if _minimap_ctrl != null and Engine.get_process_frames() % 8 == 0:
+		_minimap_ctrl.queue_redraw()
+
+
+func _draw_minimap() -> void:
+	if _minimap_ctrl == null:
+		return
+	var sz := Vector2(174.0, 174.0)
+	var center := sz * 0.5
+	_minimap_ctrl.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.06, 0.11, 0.18, 0.92))
+	var px: float = GameState.player_position.x
+	var pz: float = GameState.player_position.z
+	var scale_m: float = 0.85
+
+	# Road grid lines around player
+	for r in [-105.0, -36.0, 36.0, 108.0]:
+		var ry: float = center.y + (r - pz) * scale_m
+		if ry >= 0.0 and ry <= sz.y:
+			_minimap_ctrl.draw_line(Vector2(0.0, ry), Vector2(sz.x, ry), Color(0.28, 0.34, 0.44), 3.0)
+		var rx: float = center.x + (r - px) * scale_m
+		if rx >= 0.0 and rx <= sz.x:
+			_minimap_ctrl.draw_line(Vector2(rx, 0.0), Vector2(rx, sz.y), Color(0.28, 0.34, 0.44), 3.0)
+
+	# Plots (green = yours, amber = FOR LEASE)
+	for p in DataManager.plots:
+		var pa: Array = p.get("pos", [0.0, 0.0, 0.0])
+		var dp := center + Vector2((float(pa[0]) - px) * scale_m, (float(pa[2]) - pz) * scale_m)
+		if dp.x >= 4.0 and dp.x <= sz.x - 4.0 and dp.y >= 4.0 and dp.y <= sz.y - 4.0:
+			var owned: bool = not BusinessEngine.get_business_for_plot(str(p.get("id", ""))).is_empty()
+			_minimap_ctrl.draw_circle(dp, 3.8, Color(0.25, 0.95, 0.55) if owned else Color(0.95, 0.78, 0.25))
+
+	# Active Delivery Beacon
+	if not GameState.active_delivery.is_empty():
+		var ta: Array = GameState.active_delivery.get("target_pos", [0.0, 0.0, 0.0])
+		var tp := center + Vector2((float(ta[0]) - px) * scale_m, (float(ta[2]) - pz) * scale_m)
+		tp.x = clampf(tp.x, 6.0, sz.x - 6.0)
+		tp.y = clampf(tp.y, 6.0, sz.y - 6.0)
+		_minimap_ctrl.draw_circle(tp, 5.5, Color(0.20, 1.0, 0.45))
+
+	# Player Marker
+	_minimap_ctrl.draw_circle(center, 4.5, Color(1.0, 0.35, 0.55))
 
 
 func _refresh_hud() -> void:

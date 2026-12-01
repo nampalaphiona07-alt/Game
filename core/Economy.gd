@@ -142,6 +142,20 @@ func step_day(current_day: int, season: String, player_businesses: Array) -> Dic
 			entry["rival_price"] = snappedf(rival_price, 0.01)
 			dist_market[good_id] = entry
 
+	var headline: String = "RUNWAY CHRONICLE Day %d (%s, %s cycle): " % [current_day, season.capitalize(), economic_cycle.capitalize()]
+	if supply_shock_active:
+		headline += "Port delays push wholesale costs +24% — self-haul or Cold-Chain reserves advised!"
+	elif economic_cycle == "boom":
+		headline += "District foot traffic surges (+20%) across Harborfront & Meridian Plaza!"
+	elif economic_cycle == "recession":
+		headline += "Tight budgets favor high-value essentials and fair-priced neighborhood ventures."
+	elif current_day >= 5:
+		headline += "MetroMart slashes staple prices (-7%) — compete on CORE quality & Beachhead focus!"
+	else:
+		headline += "Harborfront & Oakwood locals seek fresh, reliable essentials."
+	GameState.chronicle_headline = headline
+	EventBus.chronicle_updated.emit(headline)
+
 	return get_macro_summary()
 
 

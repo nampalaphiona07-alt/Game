@@ -244,6 +244,82 @@
       "alternatives": [
         "Demonstrate clear cost/time savings for the payer alongside usability for staff."
       ]
+    },
+    {
+      "id": "RULE_LOPSIDED_COFOUNDER",
+      "principle_id": "PRIN_TEAM_LEADERSHIP",
+      "category": "team",
+      "condition": "cofounder_equity_below_25",
+      "demand_multiplier": 0.90,
+      "delay_days": 0,
+      "title": "Lopsided Co-Founder Equity Split",
+      "attempted_template": "Offered Co-Founder only {equity_pct}% equity at {business_name}.",
+      "outcome_template": "Low ownership caused commitment friction, dragging down team morale and R&D velocity.",
+      "factors": [
+        "Harvard i-lab Team Dynamics & Founder-Joiner workshops warn that heavily skewed co-founder splits breed resentment.",
+        "Fair ownership (typically 30–50% for an equal builder) aligns long-term grit through hard pivots."
+      ],
+      "relevant_principle": "Co-Founder Alignment & Fair Equity (Harvard i-lab Team Dynamics)",
+      "alternatives": [
+        "Grant fair co-founder equity (>= 30%) paired with clear complementary roles."
+      ]
+    },
+    {
+      "id": "RULE_FREE_PILOT_TRAP",
+      "principle_id": "PRIN_PITCH_AND_GRANTS",
+      "category": "b2b_sales",
+      "condition": "free_pilot_selected",
+      "demand_multiplier": 0.85,
+      "delay_days": 0,
+      "title": "Free Pilot Low-Commitment Trap",
+      "attempted_template": "Launched a $0 free pilot for {business_name} hoping easy sign-ups would prove demand.",
+      "outcome_template": "Prospects accepted free access passively without real usage, delivering noisy non-committal feedback.",
+      "factors": [
+        "Harvard i-lab Sales workshops advise charging a symbolic pilot fee so customers have skin in the game.",
+        "Only paying pilots filter out polite non-buyers and reveal real willingness to pay."
+      ],
+      "relevant_principle": "Symbolic Pilot Fee for Honest Validation (Harvard i-lab Sales)",
+      "alternatives": [
+        "Charge a symbolic pilot fee tied to measurable outcome criteria."
+      ]
+    },
+    {
+      "id": "RULE_PERISHABLE_SPOILAGE",
+      "principle_id": "PRIN_OPERATIONS_SUPPLY",
+      "category": "operations",
+      "condition": "perishable_inventory_spoiled",
+      "demand_multiplier": 0.92,
+      "delay_days": 0,
+      "title": "Perishable Inventory Spoilage",
+      "attempted_template": "Over-ordered perishable {good_name} at {business_name} without Cold-Chain refrigeration.",
+      "outcome_template": "{spoiled_units} unsold units expired overnight, cutting gross margin and cash flow.",
+      "factors": [
+        "Fresh goods lose value within days unless matched to daily sell-through or protected by Cold-Chain gear.",
+        "Haul fresh crates in a Cold-Chain vehicle or size batch orders tightly to verified demand."
+      ],
+      "relevant_principle": "Just-in-Time Inventory & Cold-Chain Discipline",
+      "alternatives": [
+        "Equip Cold-Chain Logistics or use the FrostLine Cold-Chain Truck to double shelf life."
+      ]
+    },
+    {
+      "id": "RULE_BROAD_BEACHHEAD",
+      "principle_id": "PRIN_MVS_BEACHHEAD",
+      "category": "strategy",
+      "condition": "broad_target_low_pmf",
+      "demand_multiplier": 0.84,
+      "delay_days": 0,
+      "title": "Targeting Everyone (No Beachhead Focus)",
+      "attempted_template": "Pitched {business_name} broadly to 'Everyone in Runway City' before locking a beachhead.",
+      "outcome_template": "CAC ran high and conversion stayed lukewarm without a 'Hell Yes' niche customer profile.",
+      "factors": [
+        "Harvard i-lab Find PMF: Serving everyone dilutes messaging and stalls conversion near zero.",
+        "Focus on one acute beachhead persona until conversion climbs, then expand."
+      ],
+      "relevant_principle": "Narrow 'Hell Yes' Beachhead Focus (Harvard i-lab Find PMF)",
+      "alternatives": [
+        "Select a tight Beachhead Focus segment in the Business Hub to boost conversion and lower CAC."
+      ]
     }
   ]
 }

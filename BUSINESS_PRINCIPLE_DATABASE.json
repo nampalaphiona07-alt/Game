@@ -122,6 +122,18 @@
       "implementation_status": "implemented",
       "assessment_method": "Complete Chapter 10 Grand Expo with balanced scores across Wealth, Resilience, Customer Satisfaction, Welfare, Sustainability, and Community Impact.",
       "rule_ids": ["RULE_SUSTAINABILITY_BRAND_DIVIDEND", "RULE_EXTRACTIVE_BACKLASH"]
+    },
+    {
+      "id": "PRIN_PITCH_AND_GRANTS",
+      "domain": "Fundraising & Storytelling",
+      "title": "Story-First Pitching, Symbolic Pilots & Non-Dilutive Grants",
+      "sources": ["HIL-G08", "HIL-G09", "HIL-G10", "HIL-G11"],
+      "consensus_level": "harvard_verified_2026",
+      "learning_objective": "Validate willingness to pay via symbolic pilot fees, pitch investor archetypes story-first within 40 seconds, and leverage non-dilutive foundation grants alongside fair co-founder equity.",
+      "proposed_mechanic": "40s Story-First Pitch Simulator, Foundation Grant Pipeline (Ask x Probability), Symbolic Pilot Fee toggle, Beachhead Focus mode, and Co-Founder Equity Split slider.",
+      "implementation_status": "implemented",
+      "assessment_method": "Score >= 75 on Story-First Pitch Simulator, win a non-dilutive Foundation Grant, or run a Symbolic Pilot with PMF >= 60%.",
+      "rule_ids": ["RULE_FREE_PILOT_TRAP", "RULE_LOPSIDED_COFOUNDER", "RULE_BROAD_BEACHHEAD"]
     }
   ]
 }

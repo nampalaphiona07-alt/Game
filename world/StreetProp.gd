@@ -124,19 +124,7 @@ func interact(_player: Node) -> void:
 		"dealership":
 			EventBus.dealership_requested.emit()
 		"wholesale_dock":
-			if BusinessEngine.businesses.is_empty():
-				EventBus.toast_requested.emit("No Venture Yet", "Launch a business first so you know what wholesale crates to haul!", "info")
-				return
-			var gid: String = str(BusinessEngine.businesses[0].get("good_id", "organic_produce_box"))
-			var res: Dictionary = BusinessEngine.buy_wholesale_to_trunk(gid, 10)
-			if res.get("ok", false):
-				EventBus.toast_requested.emit(
-					"Trunk Loaded!",
-					"Loaded %d x %s into trunk ($%.2f). Drive to your shop and press [E]!" % [int(res.get("qty", 0)), gid, float(res.get("cost", 0.0))],
-					"cash"
-				)
-			else:
-				EventBus.toast_requested.emit("Trunk Notice", str(res.get("error", "")), "info")
+			EventBus.dock_picker_requested.emit(prop_title)
 		"metromart_kiosk":
 			LearningEngine.scout_competitor(district_id)
 		"billboard":
