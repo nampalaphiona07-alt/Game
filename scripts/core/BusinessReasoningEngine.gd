@@ -129,6 +129,29 @@ func evaluate_business_context(biz: Dictionary, market_entry: Dictionary, curren
 	if float(GameState.scorecard.get("sustainability", 55.0)) < 35.0:
 		_schedule_delayed_rule("RULE_EXTRACTIVE_BACKLASH", biz, current_day + 2, {})
 
+	# 9. Vanity Remodel Before Validation (Harvard i-lab First-Time Founder Mistakes)
+	if bool(biz.get("vanity_remodel_bought", false)) and not has_discovery and pmf_score < 55.0:
+		_maybe_trigger_rule("RULE_VANITY_OVER_VALIDATION", biz, current_day, {
+			"business_name": biz.get("name", "Venture"),
+		}, triggered_reports)
+
+	# 10. B2B User vs Economic Buyer Alignment
+	var segs_b2b: Array = biz.get("target_segments", [])
+	var is_b2b: bool = "small_businesses" in segs_b2b or "industrial_buyers" in segs_b2b
+	if is_b2b and (float(biz.get("quality", 55.0)) < 60.0 or float(biz.get("price", market_price)) > market_price * 1.35):
+		demand_mult *= 0.80
+		_maybe_trigger_rule("RULE_USER_BUYER_MISMATCH", biz, current_day, {
+			"good_name": good_name,
+		}, triggered_reports)
+
+	# 11. Street Billboard Awareness & Concierge Learning Boost
+	var dist_id: String = str(biz.get("district_id", ""))
+	if int(GameState.rented_billboards.get(dist_id, 0)) >= current_day:
+		marketing_mult *= 1.30
+		demand_mult *= 1.15
+	if GameState.concierge_deliveries_completed >= 1:
+		demand_mult *= 1.10
+
 	return {
 		"demand_multiplier": snappedf(clampf(demand_mult, 0.25, 2.5), 0.01),
 		"cost_multiplier": snappedf(clampf(cost_mult, 0.65, 1.75), 0.01),

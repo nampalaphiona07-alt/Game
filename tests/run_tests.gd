@@ -29,7 +29,9 @@ func _run_suite() -> void:
 	_assert(DataManager.goods.size() >= 15, "At least 15 goods loaded across industries")
 	_assert(DataManager.districts.size() == 10, "10 interconnected districts loaded")
 	_assert(DataManager.chapters.size() == 10, "10 storyline chapters loaded")
-	_assert(DataManager.business_rules.size() >= 10, "Business reasoning rules loaded")
+	_assert(DataManager.business_rules.size() >= 12, "Business reasoning rules (including Phase C Harvard rules) loaded")
+	_assert(DataManager.plots.size() == 12, "12 physical 3D claimable plots loaded")
+	_assert(DataManager.vehicles.size() == 5, "5 vehicle classes loaded")
 
 	# 2. Economy Determinism & Invariants
 	Economy.initialize_economy(4242)
@@ -88,7 +90,21 @@ func _run_suite() -> void:
 	_assert(mult_res.get("ok", false) or GameState.personal_cash < 380.0, "Multiplier equip handles balance cleanly")
 	_assert(hire_res.get("ok", false) or GameState.personal_cash < 120.0, "Employee hire handles balance cleanly")
 
-	# 7. Save & Load Round-Trip
+	# 7. Phase A-C Systems: Physical Plots, Trunk Cargo, Mystery Shopping & Concierge Delivery
+	var created_biz: Dictionary = BusinessEngine.get_business(unval_id)
+	_assert(not str(created_biz.get("plot_id", "")).is_empty(), "Business claimed a physical 3D plot")
+	var trunk_buy: Dictionary = BusinessEngine.buy_wholesale_to_trunk("neighborhood_essentials", 4)
+	_assert(trunk_buy.get("ok", false) and GameState.get_cargo_total() == 4, "Vehicle trunk loads wholesale crates")
+	var trunk_unload: Dictionary = BusinessEngine.unload_trunk_to_business(unval_id)
+	_assert(trunk_unload.get("ok", false) and GameState.get_cargo_total() == 0, "Vehicle trunk unloads into claimed shop")
+	var scout_res: Dictionary = LearningEngine.scout_competitor("meridian_plaza")
+	_assert(scout_res.has("rival_price"), "Mystery Shopping unlocks rival competitor data")
+	var deliv_start: Dictionary = LearningEngine.start_concierge_delivery(unval_id)
+	_assert(deliv_start.get("ok", false), "Concierge MVP delivery starts cleanly")
+	var deliv_done: Dictionary = LearningEngine.complete_concierge_delivery()
+	_assert(deliv_done.get("ok", false) and GameState.concierge_deliveries_completed == 1, "Concierge MVP delivery completes cleanly")
+
+	# 8. Save & Load Round-Trip
 	var before_day: int = GameState.day
 	var save_ok: Dictionary = SaveSystem.save_game("headless_ci")
 	_assert(save_ok.get("ok", false), "SaveSystem writes JSON save")

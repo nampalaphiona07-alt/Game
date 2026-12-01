@@ -21,6 +21,8 @@ var _body_in: LineEdit
 var _status_lbl: Label
 var _link_source_id: String = ""
 var _link_mode: bool = false
+var _matrix_mode: bool = false
+var _matrix_btn: Button
 var _dragging_card_id: String = ""
 var _drag_offset: Vector2 = Vector2.ZERO
 var _card_nodes: Dictionary = {}
@@ -111,6 +113,11 @@ func _build_ui() -> void:
 	mentor_btn.pressed.connect(_on_mentor_feedback)
 	actions.add_child(mentor_btn)
 
+	_matrix_btn = Button.new()
+	_matrix_btn.text = "Toggle 2x2 Positioning Matrix"
+	_matrix_btn.pressed.connect(_on_toggle_matrix_mode)
+	actions.add_child(_matrix_btn)
+
 	_status_lbl = Label.new()
 	_status_lbl.text = "Drag cards to organize. Link Problem -> Segment -> Value Prop -> Hypothesis."
 	_status_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -194,8 +201,11 @@ func _rebuild_cards() -> void:
 
 
 func _on_canvas_draw() -> void:
-	# Grid lines
 	var sz: Vector2 = _canvas.size
+	if _matrix_mode:
+		_draw_2x2_matrix(sz)
+		return
+	# Grid lines
 	var grid_col := Color(0.25, 0.35, 0.45, 0.25)
 	var x: float = 0.0
 	while x < sz.x:
@@ -332,6 +342,46 @@ func _on_mentor_feedback() -> void:
 	else:
 		_status_lbl.text = "Elena Vance (%d/100): %s" % [int(res.get("score", 0)), "; ".join(fb)]
 	MissionEngine.evaluate_progress()
+
+
+func _on_toggle_matrix_mode() -> void:
+	_matrix_mode = not _matrix_mode
+	for cid in _card_nodes.keys():
+		(_card_nodes[cid] as Control).visible = not _matrix_mode
+	_status_lbl.text = "2x2 Go-To-Market Positioning Matrix (Quality vs. Price). Scout MetroMart in Meridian Plaza to plot rivals!" if _matrix_mode else "Sticky-note brainstorming canvas active."
+	_canvas.queue_redraw()
+
+
+func _draw_2x2_matrix(sz: Vector2) -> void:
+	var cx: float = sz.x * 0.5
+	var cy: float = sz.y * 0.5
+	_canvas.draw_line(Vector2(40.0, cy), Vector2(sz.x - 40.0, cy), Color(0.75, 0.85, 0.95, 0.7), 2.0)
+	_canvas.draw_line(Vector2(cx, 30.0), Vector2(cx, sz.y - 30.0), Color(0.75, 0.85, 0.95, 0.7), 2.0)
+
+	var font: Font = ThemeDB.fallback_font
+	_canvas.draw_string(font, Vector2(sz.x - 165.0, cy - 10.0), "HIGH QUALITY ->", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
+	_canvas.draw_string(font, Vector2(45.0, cy - 10.0), "<- LOW QUALITY", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
+	_canvas.draw_string(font, Vector2(cx + 10.0, 48.0), "PREMIUM PRICE", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
+	_canvas.draw_string(font, Vector2(cx + 10.0, sz.y - 36.0), "VALUE / LOW PRICE", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
+
+	# Plot scouted rivals
+	for did in GameState.scouted_competitors.keys():
+		var intel: Dictionary = GameState.scouted_competitors[did]
+		var r_qual: float = float(intel.get("rival_quality", 54.0))
+		var rx: float = clampf((r_qual / 100.0) * (sz.x - 140.0) + 70.0, 60.0, sz.x - 80.0)
+		var ry: float = clampf(cy + 25.0, 50.0, sz.y - 50.0)
+		_canvas.draw_circle(Vector2(rx, ry), 10.0, Color(0.92, 0.28, 0.28))
+		_canvas.draw_string(font, Vector2(rx + 14.0, ry + 5.0), "%s ($%.0f, Q:%d)" % [intel.get("rival_name", "Rival"), float(intel.get("rival_price", 20.0)), int(r_qual)], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.7, 0.7))
+
+	# Plot player ventures
+	for b in BusinessEngine.businesses:
+		var qual: float = float(b.get("quality", 55.0))
+		var m_price: float = Economy.get_market_price(str(b.get("district_id", "meridian_plaza")), str(b.get("good_id", "")))
+		var price_ratio: float = clampf(float(b.get("price", m_price)) / maxf(1.0, m_price), 0.5, 1.5)
+		var px: float = clampf((qual / 100.0) * (sz.x - 140.0) + 70.0, 60.0, sz.x - 80.0)
+		var py: float = clampf(sz.y - ((price_ratio - 0.5) * (sz.y - 100.0) + 50.0), 50.0, sz.y - 50.0)
+		_canvas.draw_circle(Vector2(px, py), 11.0, Color(0.24, 0.92, 0.56))
+		_canvas.draw_string(font, Vector2(px + 14.0, py + 5.0), "%s ($%.0f, Q:%d)" % [b.get("name", "Yours"), float(b.get("price", 0.0)), int(qual)], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.7, 1.0, 0.8))
 
 
 func close_board() -> void:

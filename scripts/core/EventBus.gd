@@ -17,6 +17,14 @@ signal settings_changed()
 signal save_loaded()
 signal ui_panel_requested(panel_name: String)
 signal interaction_prompt_changed(prompt_text: String)
+signal plot_claimed(plot_id: String, business: Dictionary)
+signal plot_lease_requested(plot_id: String)
+signal dealership_requested()
+signal delivery_mission_updated(active_mission: Dictionary)
+signal radio_changed(station_name: String, broadcast_text: String)
+signal active_vehicle_switched(vehicle_id: String)
+signal competitor_scouted(district_id: String, intel: Dictionary)
+signal billboard_rented(district_id: String)
 
 
 func _ready() -> void:
@@ -39,6 +47,7 @@ func _ensure_input_actions() -> void:
 		"open_journal": [KEY_J],
 		"open_inventory": [KEY_I],
 		"open_pause": [KEY_ESCAPE],
+		"radio_cycle": [KEY_R],
 	}
 	for action_name in bindings.keys():
 		if not InputMap.has_action(action_name):

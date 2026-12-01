@@ -7,6 +7,10 @@ const PlayerScript := preload("res://world/Player.gd")
 const VehicleScript := preload("res://world/Vehicle.gd")
 const NPCAgentScript := preload("res://world/NPCAgent.gd")
 const PortalScript := preload("res://world/BuildingPortal.gd")
+const VenturePlotScript := preload("res://world/VenturePlot.gd")
+const StreetPropScript := preload("res://world/StreetProp.gd")
+const TrafficCarScript := preload("res://world/TrafficCar.gd")
+const TexFactory := preload("res://world/TextureFactory.gd")
 const HUDScene := preload("res://scenes/ui/WorldHUD.tscn")
 
 var player: CharacterBody3D
@@ -39,7 +43,9 @@ func _ready() -> void:
 
 	_build_ground_and_roads()
 	_build_districts_and_buildings()
+	_build_venture_plots_and_street_props()
 	_build_vehicles()
+	_build_traffic_cars()
 	_build_npcs()
 	_build_interior_room_template()
 
@@ -111,9 +117,7 @@ func _build_ground_and_roads() -> void:
 	var gm := BoxMesh.new()
 	gm.size = Vector3(320.0, 1.0, 380.0)
 	ground_mesh.mesh = gm
-	var gmat := StandardMaterial3D.new()
-	gmat.albedo_color = Color(0.32, 0.50, 0.34)
-	ground_mesh.material_override = gmat
+	ground_mesh.material_override = TexFactory.get_material("grass", Color(0.30, 0.54, 0.34))
 	ground_mesh.position = Vector3(0.0, -0.5, 25.0)
 	ground_body.add_child(ground_mesh)
 	_world_root.add_child(ground_body)
@@ -123,15 +127,12 @@ func _build_ground_and_roads() -> void:
 	var wm := BoxMesh.new()
 	wm.size = Vector3(340.0, 0.4, 80.0)
 	water.mesh = wm
-	var wmat := StandardMaterial3D.new()
-	wmat.albedo_color = Color(0.14, 0.42, 0.65)
-	water.material_override = wmat
+	water.material_override = TexFactory.get_material("water", Color(0.14, 0.48, 0.72))
 	water.position = Vector3(0.0, -0.25, 200.0)
 	_world_root.add_child(water)
 
 	# Paved avenues forming the interconnected city grid
-	var road_mat := StandardMaterial3D.new()
-	road_mat.albedo_color = Color(0.20, 0.22, 0.25)
+	var road_mat: StandardMaterial3D = TexFactory.get_material("asphalt", Color(0.2, 0.2, 0.22))
 	var stripe_mat := StandardMaterial3D.new()
 	stripe_mat.albedo_color = Color(0.95, 0.85, 0.35)
 
@@ -202,9 +203,9 @@ func _build_districts_and_buildings() -> void:
 		var pm := BoxMesh.new()
 		pm.size = Vector3(float(s_arr[0]) - 8.0, 0.08, float(s_arr[1]) - 8.0)
 		pad.mesh = pm
-		var pmat := StandardMaterial3D.new()
-		pmat.albedo_color = Color(float(col_arr[0]), float(col_arr[1]), float(col_arr[2])).lerp(Color(0.84, 0.84, 0.82), 0.52)
-		pad.material_override = pmat
+		var pad_col := Color(float(col_arr[0]), float(col_arr[1]), float(col_arr[2])).lerp(Color(0.84, 0.84, 0.82), 0.52)
+		var pad_key: String = "farm_rows" if dist.get("type", "") == "agriculture" else "sidewalk"
+		pad.material_override = TexFactory.get_material(pad_key, pad_col)
 		pad.position = center + Vector3(0.0, 0.04, 0.0)
 		_world_root.add_child(pad)
 
@@ -217,11 +218,15 @@ func _build_districts_and_buildings() -> void:
 		dlbl.modulate = Color(1.0, 0.96, 0.85)
 		_world_root.add_child(dlbl)
 
-		# Decorative trees around parks & residential areas
-		if dist.get("type", "") in ["residential", "education_park", "agriculture"]:
+		# Trees & Coastal Palm Trees
+		var dtype: String = str(dist.get("type", ""))
+		if dtype in ["residential", "education_park", "agriculture", "local_market", "port_transit_conference"]:
 			for i in range(4):
 				var offset := Vector3(-18.0 + i * 12.0, 0.0, 22.0)
-				_add_tree(center + offset)
+				if dtype in ["local_market", "port_transit_conference"]:
+					_add_palm_tree(center + offset)
+				else:
+					_add_tree(center + offset)
 
 		# Buildings in district
 		for b in dist.get("buildings", []):
@@ -252,6 +257,140 @@ func _add_tree(pos: Vector3) -> void:
 	_world_root.add_child(crown)
 
 
+func _add_palm_tree(pos: Vector3) -> void:
+	var trunk := MeshInstance3D.new()
+	var tm := CylinderMesh.new()
+	tm.top_radius = 0.16
+	tm.bottom_radius = 0.28
+	tm.height = 4.6
+	trunk.mesh = tm
+	var tmat := StandardMaterial3D.new()
+	tmat.albedo_color = Color(0.50, 0.36, 0.22)
+	trunk.material_override = tmat
+	trunk.position = pos + Vector3(0.0, 2.3, 0.0)
+	_world_root.add_child(trunk)
+
+	for angle_i in range(4):
+		var frond := MeshInstance3D.new()
+		var fm := BoxMesh.new()
+		fm.size = Vector3(2.4, 0.14, 0.55)
+		frond.mesh = fm
+		var fmat := StandardMaterial3D.new()
+		fmat.albedo_color = Color(0.20, 0.64, 0.32)
+		frond.material_override = fmat
+		frond.position = pos + Vector3(0.0, 4.6, 0.0)
+		frond.rotation.y = float(angle_i) * (PI * 0.5) + 0.4
+		frond.rotation.z = -0.25
+		_world_root.add_child(frond)
+
+
+func _build_venture_plots_and_street_props() -> void:
+	for pcfg in DataManager.plots:
+		var plot := VenturePlotScript.new()
+		plot.setup_plot(pcfg)
+		_world_root.add_child(plot)
+
+	# Runway Motors Dealership near Oakwood/Meridian avenue
+	var dealer := StreetPropScript.new()
+	dealer.prop_type = "dealership"
+	dealer.prop_title = "Runway Motors Dealership"
+	dealer.position = Vector3(-28.0, 0.0, -30.0)
+	_world_root.add_child(dealer)
+
+	# Wholesale Trunk Loading Docks (Ironworks & Sunvalley)
+	var dock1 := StreetPropScript.new()
+	dock1.prop_type = "wholesale_dock"
+	dock1.district_id = "ironworks_industrial"
+	dock1.prop_title = "Ironworks Trunk Loading Dock"
+	dock1.position = Vector3(-16.0, 0.0, 46.0)
+	_world_root.add_child(dock1)
+
+	var dock2 := StreetPropScript.new()
+	dock2.prop_type = "wholesale_dock"
+	dock2.district_id = "sunvalley_farms"
+	dock2.prop_title = "Sunvalley Trunk Loading Dock"
+	dock2.position = Vector3(-62.0, 0.0, 62.0)
+	_world_root.add_child(dock2)
+
+	# MetroMart Mystery-Shop Inspection Kiosk
+	var mm := StreetPropScript.new()
+	mm.prop_type = "metromart_kiosk"
+	mm.district_id = "meridian_plaza"
+	mm.prop_title = "MetroMart Rival Storefront"
+	mm.position = Vector3(-24.0, 0.0, -4.0)
+	_world_root.add_child(mm)
+
+	# Street Billboards in Key Districts
+	var bb_specs: Array = [
+		["harborfront_market", "Harborfront Billboard", Vector3(26.0, 0.0, -44.0)],
+		["meridian_plaza", "Meridian Plaza Billboard", Vector3(26.0, 0.0, 26.0)],
+		["oakwood_commons", "Oakwood Avenue Billboard", Vector3(-44.0, 0.0, -44.0)],
+		["polytech_campus", "Polytech Campus Billboard", Vector3(-44.0, 0.0, 26.0)],
+	]
+	for spec in bb_specs:
+		var bb := StreetPropScript.new()
+		bb.prop_type = "billboard"
+		bb.district_id = spec[0]
+		bb.prop_title = spec[1]
+		bb.position = spec[2]
+		_world_root.add_child(bb)
+
+	# Concierge Delivery Drop-Off Beacon (tracks active delivery dynamically)
+	var deliv_target := StreetPropScript.new()
+	deliv_target.prop_type = "delivery_target"
+	deliv_target.prop_title = "Concierge Delivery Drop-Off"
+	_world_root.add_child(deliv_target)
+
+
+func _build_vehicles() -> void:
+	var starter := VehicleScript.new()
+	starter.vehicle_id = "player_fleet"
+	starter.vehicle_name = "Volt E-Scooter"
+	starter.vehicle_class = "scooter"
+	starter.position = Vector3(-63.0, 0.2, -62.0)
+	_world_root.add_child(starter)
+
+	var van := VehicleScript.new()
+	van.vehicle_id = "delivery_van"
+	van.vehicle_name = "Meridian Delivery Van"
+	van.vehicle_class = "van"
+	van.max_speed = 28.0
+	van.body_color = Color(0.94, 0.64, 0.22)
+	van.position = Vector3(-34.0, 0.2, 128.0)
+	_world_root.add_child(van)
+
+
+func _build_traffic_cars() -> void:
+	var loop_outer: Array = [
+		Vector3(-34.0, 0.1, -34.0),
+		Vector3(34.0, 0.1, -34.0),
+		Vector3(34.0, 0.1, 34.0),
+		Vector3(-34.0, 0.1, 34.0),
+	]
+	var loop_wide: Array = [
+		Vector3(-103.0, 0.1, -103.0),
+		Vector3(103.0, 0.1, -103.0),
+		Vector3(103.0, 0.1, 103.0),
+		Vector3(-103.0, 0.1, 103.0),
+	]
+	var colors: Array = [
+		Color(0.92, 0.34, 0.44),
+		Color(0.24, 0.72, 0.88),
+		Color(0.95, 0.78, 0.28),
+		Color(0.45, 0.78, 0.48),
+	]
+	for i in range(4):
+		var tc := TrafficCarScript.new()
+		var shifted: Array = loop_outer.slice(i) + loop_outer.slice(0, i)
+		tc.setup_route(shifted, colors[i % colors.size()], 11.0 + float(i))
+		_world_root.add_child(tc)
+	for j in range(4):
+		var tc2 := TrafficCarScript.new()
+		var shifted2: Array = loop_wide.slice(j) + loop_wide.slice(0, j)
+		tc2.setup_route(shifted2, colors[(j + 2) % colors.size()], 13.5 + float(j))
+		_world_root.add_child(tc2)
+
+
 func _build_single_building(b: Dictionary, tint: Color) -> void:
 	var p_arr: Array = b.get("pos", [0.0, 0.0, 0.0])
 	var sz_arr: Array = b.get("size", [14.0, 10.0, 14.0])
@@ -274,11 +413,32 @@ func _build_single_building(b: Dictionary, tint: Color) -> void:
 	var bm := BoxMesh.new()
 	bm.size = sz
 	mesh.mesh = bm
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = tint.lerp(Color(0.92, 0.93, 0.96), 0.35)
-	mesh.material_override = mat
+	var base_tint := tint.lerp(Color(0.92, 0.93, 0.96), 0.35)
+	var facade_type: String = "facade_stucco"
+	if sz.y >= 14.0:
+		facade_type = "facade_glass"
+	elif "industrial" in purpose or "warehouse" in purpose or "resource" in purpose:
+		facade_type = "facade_industrial"
+	elif "home" in purpose or "storefront" in purpose:
+		facade_type = "facade_brick"
+	mesh.material_override = TexFactory.get_material(facade_type, base_tint)
 	mesh.position = Vector3(0.0, sz.y * 0.5, 0.0)
 	body.add_child(mesh)
+
+	# Vice-Coast Rooftop Neon Trim Accent
+	var trim := MeshInstance3D.new()
+	var tm := BoxMesh.new()
+	tm.size = Vector3(sz.x + 0.25, 0.38, sz.z + 0.25)
+	trim.mesh = tm
+	var tmat := StandardMaterial3D.new()
+	tmat.albedo_color = tint.lightened(0.25)
+	tmat.emission_enabled = true
+	tmat.emission = tint.lightened(0.15)
+	tmat.emission_energy_multiplier = 0.35
+	trim.material_override = tmat
+	trim.position = Vector3(0.0, sz.y - 0.3, 0.0)
+	body.add_child(trim)
+	_building_window_mats.append(tmat)
 
 	# Glowing window strip
 	var win := MeshInstance3D.new()
@@ -314,24 +474,6 @@ func _build_single_building(b: Dictionary, tint: Color) -> void:
 	portal.purpose = purpose
 	portal.position = pos + Vector3(0.0, 0.0, sz.z * 0.5 + 1.6)
 	_world_root.add_child(portal)
-
-
-func _build_vehicles() -> void:
-	var scooter := VehicleScript.new()
-	scooter.vehicle_id = "scooter_starter"
-	scooter.vehicle_name = "Volt E-Scooter"
-	scooter.max_speed = 24.0
-	scooter.body_color = Color(0.18, 0.78, 0.72)
-	scooter.position = Vector3(-63.0, 0.2, -62.0)
-	_world_root.add_child(scooter)
-
-	var van := VehicleScript.new()
-	van.vehicle_id = "delivery_van"
-	van.vehicle_name = "Meridian Cargo Van"
-	van.max_speed = 28.0
-	van.body_color = Color(0.92, 0.62, 0.22)
-	van.position = Vector3(-34.0, 0.2, 128.0)
-	_world_root.add_child(van)
 
 
 func _build_npcs() -> void:
@@ -478,6 +620,13 @@ func teleport_to_district(district_id: String) -> void:
 func _process(delta: float) -> void:
 	if _ui_open_count > 0:
 		return
+	if not GameState.active_delivery.is_empty():
+		var left: float = float(GameState.active_delivery.get("time_left", 0.0)) - delta
+		GameState.active_delivery["time_left"] = left
+		if left <= 0.0:
+			GameState.active_delivery.clear()
+			EventBus.delivery_mission_updated.emit({})
+			EventBus.toast_requested.emit("Delivery Expired", "Customer couldn't wait—start another Concierge run from the Business Hub!", "info")
 	_hour_timer += delta
 	if _hour_timer >= GameState.seconds_per_game_hour:
 		_hour_timer = 0.0

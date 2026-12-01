@@ -4,6 +4,7 @@ extends Node
 var _music_player: AudioStreamPlayer
 var _sfx_player: AudioStreamPlayer
 var _streams: Dictionary = {}
+var _current_music_key: String = "music"
 
 
 func _ready() -> void:
@@ -27,6 +28,7 @@ func _load_streams() -> void:
 		"milestone": "res://assets/audio/milestone_fanfare.wav",
 		"alert": "res://assets/audio/alert_pop.wav",
 		"music": "res://assets/audio/city_ambient_loop.wav",
+		"synth_fm": "res://assets/audio/synth_coast_fm.wav",
 	}
 	for k in paths.keys():
 		var p: String = paths[k]
@@ -36,16 +38,25 @@ func _load_streams() -> void:
 				_streams[k] = stream
 
 
-func start_music() -> void:
+func start_music(stream_key: String = "music") -> void:
 	if DisplayServer.get_name() == "headless":
 		return
-	if _streams.has("music") and _music_player != null:
-		var music_stream: AudioStream = _streams["music"]
+	_current_music_key = stream_key
+	if _streams.has(stream_key) and _music_player != null:
+		var music_stream: AudioStream = _streams[stream_key]
 		if music_stream is AudioStreamWAV:
 			(music_stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
-		_music_player.stream = music_stream
+		if _music_player.stream != music_stream:
+			_music_player.stream = music_stream
 		if not _music_player.playing:
 			_music_player.play()
+
+
+func set_radio_mode(station_idx: int) -> void:
+	if station_idx == 1:
+		start_music("synth_fm")
+	else:
+		start_music("music")
 
 
 func play_sfx(sfx_name: String) -> void:

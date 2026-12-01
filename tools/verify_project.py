@@ -96,6 +96,8 @@ def check_data_integrity() -> list[str]:
     npcs_data = load_json("data/npcs.json")
     dlg_data = load_json("data/dialogues.json")["dialogues"]
     prin_data = load_json("BUSINESS_PRINCIPLE_DATABASE.json")["principles"]
+    plots_data = load_json("data/plots.json")["plots"]
+    vehicles_data = load_json("data/vehicles.json")["vehicles"]
 
     if len(ind_data) != 13:
         errors.append(f"Expected 13 industries, found {len(ind_data)}")
@@ -103,6 +105,10 @@ def check_data_integrity() -> list[str]:
         errors.append(f"Expected 10 districts, found {len(dist_data)}")
     if len(chapters_data) != 10:
         errors.append(f"Expected 10 chapters, found {len(chapters_data)}")
+    if len(plots_data) < 12:
+        errors.append(f"Expected >=12 claimable plots, found {len(plots_data)}")
+    if len(vehicles_data) < 5:
+        errors.append(f"Expected >=5 vehicles, found {len(vehicles_data)}")
 
     ind_ids = {i["id"] for i in ind_data}
     dist_ids = {d["id"] for d in dist_data}
@@ -132,8 +138,12 @@ def check_data_integrity() -> list[str]:
         if npc["dialogue_id"] not in dlg_data:
             errors.append(f"NPC {npc['id']} references unknown dialogue {npc['dialogue_id']}")
 
+    for p in plots_data:
+        if p["district_id"] not in dist_ids:
+            errors.append(f"Plot {p['id']} references unknown district {p['district_id']}")
+
     # Check WAV assets exist
-    for wav in ["alert_pop.wav", "cash_chime.wav", "city_ambient_loop.wav", "milestone_fanfare.wav", "ui_click.wav"]:
+    for wav in ["alert_pop.wav", "cash_chime.wav", "city_ambient_loop.wav", "milestone_fanfare.wav", "synth_coast_fm.wav", "ui_click.wav"]:
         if not os.path.exists(os.path.join(ROOT, "assets/audio", wav)):
             errors.append(f"Missing audio asset: assets/audio/{wav}")
 
