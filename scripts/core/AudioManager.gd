@@ -3,6 +3,7 @@ extends Node
 
 var _music_player: AudioStreamPlayer
 var _sfx_player: AudioStreamPlayer
+var _engine_player: AudioStreamPlayer
 var _streams: Dictionary = {}
 var _current_music_key: String = "music"
 
@@ -15,6 +16,10 @@ func _ready() -> void:
 	_sfx_player = AudioStreamPlayer.new()
 	_sfx_player.name = "SfxPlayer"
 	add_child(_sfx_player)
+
+	_engine_player = AudioStreamPlayer.new()
+	_engine_player.name = "EnginePlayer"
+	add_child(_engine_player)
 
 	_load_streams()
 	EventBus.settings_changed.connect(apply_settings)
@@ -29,6 +34,8 @@ func _load_streams() -> void:
 		"alert": "res://assets/audio/alert_pop.wav",
 		"music": "res://assets/audio/city_ambient_loop.wav",
 		"synth_fm": "res://assets/audio/synth_coast_fm.wav",
+		"engine": "res://assets/audio/engine_hum.wav",
+		"horn": "res://assets/audio/car_horn.wav",
 	}
 	for k in paths.keys():
 		var p: String = paths[k]
@@ -77,3 +84,23 @@ func apply_settings() -> void:
 		_music_player.volume_db = -80.0 if (muted or mus_vol <= 0.01) else linear_to_db(mus_vol)
 	if _sfx_player != null:
 		_sfx_player.volume_db = -80.0 if (muted or sfx_vol <= 0.01) else linear_to_db(sfx_vol)
+	if _engine_player != null:
+		_engine_player.volume_db = -80.0 if (muted or sfx_vol <= 0.01) else linear_to_db(sfx_vol * 0.35)
+
+
+func set_engine_sound(active: bool, speed_ratio: float = 0.0) -> void:
+	if DisplayServer.get_name() == "headless" or _engine_player == null:
+		return
+	if not active or bool(GameState.settings.get("muted", false)):
+		if _engine_player.playing:
+			_engine_player.stop()
+		return
+	if _streams.has("engine"):
+		var eng_stream: AudioStream = _streams["engine"]
+		if eng_stream is AudioStreamWAV:
+			(eng_stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
+		if _engine_player.stream != eng_stream:
+			_engine_player.stream = eng_stream
+		_engine_player.pitch_scale = clampf(0.75 + speed_ratio * 1.15, 0.7, 2.1)
+		if not _engine_player.playing:
+			_engine_player.play()

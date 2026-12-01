@@ -104,7 +104,17 @@ func _run_suite() -> void:
 	var deliv_done: Dictionary = LearningEngine.complete_concierge_delivery()
 	_assert(deliv_done.get("ok", false) and GameState.concierge_deliveries_completed == 1, "Concierge MVP delivery completes cleanly")
 
-	# 8. Save & Load Round-Trip
+	# 8. 20-Upgrade Suite: Co-Founder, Symbolic Pilot, Pitch Simulator, Grants & Register Drawer
+	var cf_res: Dictionary = BusinessEngine.recruit_cofounder(unval_id, "maker", 35.0)
+	_assert(cf_res.get("ok", false), "Co-Founder recruitment with fair equity succeeds")
+	var pilot_res: Dictionary = BusinessEngine.run_pilot_program(unval_id, true)
+	_assert(pilot_res.get("ok", false) and pilot_res.get("mode", "") == "symbolic", "Symbolic pilot validates commitment")
+	var pitch_res: Dictionary = LearningEngine.evaluate_story_pitch("personal_discovery", "paying_repeat", "narrow_mvs", "milestone_tied", "angel_operator")
+	_assert(float(pitch_res.get("score", 0.0)) >= 75.0, "Story-first pitch achieves high score")
+	var grant_res: Dictionary = LearningEngine.apply_foundation_grant("grant_civic_spark", unval_id)
+	_assert(grant_res.get("ok", false), "Foundation grant evaluation executes cleanly")
+
+	# 9. Save & Load Round-Trip
 	var before_day: int = GameState.day
 	var save_ok: Dictionary = SaveSystem.save_game("headless_ci")
 	_assert(save_ok.get("ok", false), "SaveSystem writes JSON save")

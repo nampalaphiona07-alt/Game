@@ -61,6 +61,7 @@
           "text": "Welcome to Runway Venture Incubator! Remember: fall in love with the customer's problem, not your own assumptions. How can I help your venture today?",
           "choices": [
             {"label": "Review my Visual Strategy Board & Hypotheses", "next": "board_feedback", "action": "mentor_review_board"},
+            {"label": "[Pitch Lab] Rehearse 40-Second Story-First Pitch", "next": "end", "action": "open_pitch_simulator"},
             {"label": "Ask about CORE, Levers & Multipliers for scaling", "next": "core_advice", "action": "grant_knowledge_models"},
             {"label": "Ask how to handle rival competitors in Meridian Plaza", "next": "competition_advice", "action": "grant_knowledge_marketing"},
             {"label": "I'll head back out to talk to more customers.", "next": "end", "action": ""}
@@ -87,6 +88,7 @@
         "greeting": {
           "text": "Apex Civic Bank evaluates cash flow, unit margins, and working capital—not hype. Looking for a working-capital credit line or financial checkup?",
           "choices": [
+            {"label": "[BATNA Negotiation] Negotiate custom credit terms (5.5%-11% APR)", "next": "end", "action": "open_negotiation_marcus"},
             {"label": "Request a $1,500 Small-Business Credit Line (8% interest)", "next": "loan_result", "action": "take_bank_loan_1500"},
             {"label": "Repay $500 toward existing bank loans", "next": "repay_result", "action": "repay_bank_loan_500"},
             {"label": "Review my Cash Runway & Break-Even health", "next": "runway_advice", "action": "grant_knowledge_finance"},

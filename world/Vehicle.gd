@@ -14,14 +14,23 @@ var driver: Node3D = null
 var _current_speed: float = 0.0
 var _visual_root: Node3D
 var _wheels: Array = []
+var _headlight_spot: SpotLight3D
 
 
 func _ready() -> void:
 	add_to_group("vehicles")
 	collision_layer = 4
-	collision_mask = 1
+	collision_mask = 1 | 4
 	_visual_root = Node3D.new()
 	add_child(_visual_root)
+	_headlight_spot = SpotLight3D.new()
+	_headlight_spot.light_color = Color(1.0, 0.96, 0.80)
+	_headlight_spot.light_energy = 2.6
+	_headlight_spot.spot_range = 28.0
+	_headlight_spot.spot_angle = 36.0
+	_headlight_spot.position = Vector3(0.0, 0.85, -1.8)
+	_headlight_spot.visible = false
+	add_child(_headlight_spot)
 	_apply_config_from_id(vehicle_id)
 	_build_mesh()
 	EventBus.active_vehicle_switched.connect(_on_vehicle_switched)
@@ -149,14 +158,18 @@ func set_driver(p_driver: Node3D) -> void:
 	driver = p_driver
 	if driver == null:
 		AudioManager.set_radio_mode(0)
+		AudioManager.set_engine_sound(false, 0.0)
 	else:
 		AudioManager.set_radio_mode(GameState.radio_station)
+		AudioManager.set_engine_sound(true, 0.0)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if driver == null or not is_instance_valid(driver):
 		return
-	if event.is_action_pressed("radio_cycle"):
+	if event.is_action_pressed("car_horn"):
+		AudioManager.play_sfx("horn")
+	elif event.is_action_pressed("radio_cycle"):
 		GameState.radio_station = (GameState.radio_station + 1) % 3
 		AudioManager.set_radio_mode(GameState.radio_station)
 		var st_names: Array = ["Radio OFF (City Ambient)", "Synth Coast FM", "Founder Talk Radio"]
@@ -202,6 +215,11 @@ func _physics_process(delta: float) -> void:
 	velocity.x = forward.x * _current_speed
 	velocity.z = forward.z * _current_speed
 	move_and_slide()
+	if driver != null and is_instance_valid(driver):
+		AudioManager.set_engine_sound(true, absf(_current_speed) / maxf(1.0, max_speed))
+	if _headlight_spot != null:
+		var is_dusk: bool = GameState.time_of_day >= 18.0 or GameState.time_of_day < 6.2
+		_headlight_spot.visible = (driver != null and is_dusk)
 	for w in _wheels:
 		(w as Node3D).rotate_x(-_current_speed * delta * 1.8)
 	global_position.x = clampf(global_position.x, -125.0, 125.0)

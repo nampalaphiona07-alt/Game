@@ -31,12 +31,15 @@ var _edit_seg_checks: Dictionary = {}
 var _ops_summary_lbl: Label
 var _levers_box: HBoxContainer
 var _mults_box: HBoxContainer
+var _beachhead_opt: OptionButton
 
 # Tab 4: Team
 var _team_summary_lbl: Label
 var _emp_name_in: LineEdit
 var _emp_role_opt: OptionButton
 var _wage_spin: SpinBox
+var _cf_role_opt: OptionButton
+var _cf_equity_spin: SpinBox
 
 # Tab 5: Scorecard & Ledger
 var _scorecard_box: VBoxContainer
@@ -288,6 +291,43 @@ func _build_tab_operations() -> void:
 	vanity_btn.pressed.connect(_on_vanity_remodel)
 	street_ops.add_child(vanity_btn)
 
+	var cold_btn := Button.new()
+	cold_btn.text = "Cold-Chain Refrigeration ($220)"
+	cold_btn.pressed.connect(_on_buy_cold_chain)
+	street_ops.add_child(cold_btn)
+
+	var pilot_row := HBoxContainer.new()
+	pilot_row.add_theme_constant_override("separation", 8)
+	v.add_child(pilot_row)
+
+	var sym_pilot := Button.new()
+	sym_pilot.text = "Run Symbolic-Fee Pilot (+$45 & +10% PMF)"
+	sym_pilot.pressed.connect(_on_run_pilot.bind(true))
+	pilot_row.add_child(sym_pilot)
+
+	var free_pilot := Button.new()
+	free_pilot.text = "Run $0 Free Pilot (Risky)"
+	free_pilot.pressed.connect(_on_run_pilot.bind(false))
+	pilot_row.add_child(free_pilot)
+
+	_beachhead_opt = OptionButton.new()
+	for seg_item in [["Beachhead: Everyone", "everyone"], ["Beachhead: Households", "households"], ["Beachhead: Students", "students"], ["Beachhead: Small Biz", "small_businesses"], ["Beachhead: Eco Buyers", "eco_conscious"]]:
+		_beachhead_opt.add_item(seg_item[0])
+		_beachhead_opt.set_item_metadata(_beachhead_opt.item_count - 1, seg_item[1])
+	_beachhead_opt.item_selected.connect(_on_beachhead_changed)
+	pilot_row.add_child(_beachhead_opt)
+
+	v.add_child(_lbl("Non-Dilutive Foundation Grants (Ask × Probability):"))
+	var grant_row := HBoxContainer.new()
+	grant_row.add_theme_constant_override("separation", 8)
+	v.add_child(grant_row)
+	for g in LearningEngine.FOUNDATION_GRANTS:
+		var gb := Button.new()
+		gb.text = "%s ($%.0f)" % [g["name"], float(g["ask"])]
+		var gid: String = str(g["id"])
+		gb.pressed.connect(_on_apply_grant.bind(gid))
+		grant_row.add_child(gb)
+
 	v.add_child(_lbl("Operational Levers (Lower Cost & Overhead):"))
 	_levers_box = HBoxContainer.new()
 	_levers_box.add_theme_constant_override("separation", 8)
@@ -352,6 +392,31 @@ func _build_tab_team() -> void:
 	wage_btn.text = "Apply Wage Level to Current Team"
 	wage_btn.pressed.connect(_on_update_wages)
 	v.add_child(wage_btn)
+
+	v.add_child(HSeparator.new())
+	v.add_child(_lbl("Founder-Joiner Co-Founder Recruitment & Equity Split (Harvard i-lab Team Dynamics):"))
+	var cf_row := HBoxContainer.new()
+	cf_row.add_theme_constant_override("separation", 8)
+	v.add_child(cf_row)
+
+	_cf_role_opt = OptionButton.new()
+	_cf_role_opt.add_item("Technical Maker (+Quality)")
+	_cf_role_opt.set_item_metadata(0, "maker")
+	_cf_role_opt.add_item("Growth Connector (+PMF)")
+	_cf_role_opt.set_item_metadata(1, "connector")
+	cf_row.add_child(_cf_role_opt)
+
+	_cf_equity_spin = SpinBox.new()
+	_cf_equity_spin.min_value = 10.0
+	_cf_equity_spin.max_value = 50.0
+	_cf_equity_spin.value = 35.0
+	_cf_equity_spin.suffix = "% Equity"
+	cf_row.add_child(_cf_equity_spin)
+
+	var cf_btn := Button.new()
+	cf_btn.text = "Partner with Co-Founder"
+	cf_btn.pressed.connect(_on_recruit_cofounder)
+	cf_row.add_child(cf_btn)
 
 
 func _build_tab_scorecard() -> void:
@@ -512,14 +577,17 @@ func _refresh_selected_business_tabs() -> void:
 
 	var stock: int = int(biz.get("inventory", {}).get(good_id, 0))
 	var wholesale: float = Economy.get_wholesale_price(good_id, GameState.has_flag("supplier_contract_signed"))
+	var cold_txt: String = "Cold-Chain ON" if bool(biz.get("cold_chain_equipped", false)) else "No Cold-Chain"
 	_ops_summary_lbl.text = (
-		"Stock: %d units | Current Wholesale Cost: $%.2f/unit | CORE Level: %d | Quality: %.0f/100\n" +
-		"Active Levers: %s | Active Multipliers: %s"
+		"Stock: %d units | Wholesale: $%.2f | CORE Lv.%d | Quality: %.0f | %s | Pilot: %s\n" +
+		"Levers: %s | Multipliers: %s"
 	) % [
 		stock,
 		wholesale,
 		int(biz.get("core_level", 1)),
 		float(biz.get("quality", 55.0)),
+		cold_txt,
+		str(biz.get("pilot_mode", "None")),
 		", ".join(biz.get("levers", [])) if not biz.get("levers", []).is_empty() else "None",
 		", ".join(biz.get("multipliers", [])) if not biz.get("multipliers", []).is_empty() else "None",
 	]
@@ -530,7 +598,10 @@ func _refresh_selected_business_tabs() -> void:
 		emp_lines.append("%s (%s) — Wage $%.0f/day, Morale %.0f%%, Skill %.0f" % [
 			e.get("name", ""), e.get("role", ""), float(e.get("daily_wage", 32.0)), float(e.get("morale", 70.0)), float(e.get("skill", 65.0))
 		])
-	_team_summary_lbl.text = "Team Size: %d | Global Employee Welfare: %.1f%%\n%s" % [
+	var cf: Dictionary = biz.get("cofounder", {})
+	var cf_txt: String = "%s (%.0f%% equity)" % [cf.get("name", ""), float(cf.get("equity_pct", 0.0))] if not cf.is_empty() else "Solo Founder"
+	_team_summary_lbl.text = "Co-Founder: %s | Staff: %d | Global Welfare: %.1f%%\n%s" % [
+		cf_txt,
 		emps.size(),
 		float(GameState.scorecard.get("employee_welfare", 65.0)),
 		"\n".join(emp_lines) if not emp_lines.is_empty() else "No employees hired yet. Recruit from Polytech talent below!",
@@ -639,6 +710,55 @@ func _on_vanity_remodel() -> void:
 	AudioManager.play_sfx("click")
 	var res: Dictionary = BusinessEngine.apply_vanity_remodel(_selected_biz_id)
 	_feedback_lbl.text = str(res.get("msg", res.get("error", "")))
+	refresh()
+
+
+func _on_buy_cold_chain() -> void:
+	AudioManager.play_sfx("click")
+	var res: Dictionary = BusinessEngine.buy_cold_chain_upgrade(_selected_biz_id)
+	_feedback_lbl.text = "Cold-Chain Refrigeration installed (2x perishable shelf life)!" if res.get("ok", false) else str(res.get("error", ""))
+	refresh()
+
+
+func _on_run_pilot(symbolic_fee: bool) -> void:
+	AudioManager.play_sfx("click")
+	var res: Dictionary = BusinessEngine.run_pilot_program(_selected_biz_id, symbolic_fee)
+	if res.get("ok", false):
+		_feedback_lbl.text = "Symbolic-Fee Pilot validated buyer commitment!" if symbolic_fee else "Free $0 Pilot launched—watch for noisy non-committal usage."
+	else:
+		_feedback_lbl.text = str(res.get("error", ""))
+	refresh()
+
+
+func _on_beachhead_changed(idx: int) -> void:
+	if _selected_biz_id.is_empty() or _beachhead_opt == null:
+		return
+	var seg_id: String = str(_beachhead_opt.get_item_metadata(idx))
+	BusinessEngine.set_beachhead_focus(_selected_biz_id, seg_id)
+	_feedback_lbl.text = "Beachhead Focus updated to: %s" % seg_id.capitalize().replace("_", " ")
+	refresh()
+
+
+func _on_apply_grant(grant_id: String) -> void:
+	AudioManager.play_sfx("click")
+	var res: Dictionary = LearningEngine.apply_foundation_grant(grant_id, _selected_biz_id)
+	if res.get("ok", false):
+		if res.get("won", false):
+			_feedback_lbl.text = "Awarded $%.0f Non-Dilutive Grant!" % float(res.get("award", 0.0))
+		else:
+			_feedback_lbl.text = "Grant deferred (Odds %.0f%%, Ask×Prob $%.0f). Boost PMF/Pitch!" % [
+				float(res.get("prob", 0.5)) * 100.0, float(res.get("expected", 0.0))
+			]
+	else:
+		_feedback_lbl.text = str(res.get("error", ""))
+	refresh()
+
+
+func _on_recruit_cofounder() -> void:
+	AudioManager.play_sfx("click")
+	var role: String = str(_cf_role_opt.get_item_metadata(_cf_role_opt.selected))
+	var res: Dictionary = BusinessEngine.recruit_cofounder(_selected_biz_id, role, _cf_equity_spin.value)
+	_feedback_lbl.text = "Partnered with Co-Founder (%d%% equity)!" % int(_cf_equity_spin.value) if res.get("ok", false) else str(res.get("error", ""))
 	refresh()
 
 

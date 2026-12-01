@@ -15,6 +15,8 @@ var plot_type: String = "storefront"
 var _visual_root: Node3D
 var _sign_label: Label3D
 var _status_label: Label3D
+var _neon_bar: MeshInstance3D
+var _popup_container: Node3D
 
 
 func setup_plot(cfg: Dictionary) -> void:
@@ -33,9 +35,35 @@ func _ready() -> void:
 	add_to_group("venture_plots")
 	_visual_root = Node3D.new()
 	add_child(_visual_root)
+	_popup_container = Node3D.new()
+	add_child(_popup_container)
 	EventBus.plot_claimed.connect(_on_plot_changed)
 	EventBus.business_updated.connect(_on_business_updated)
+	EventBus.live_sale_occurred.connect(_on_live_sale)
 	refresh_visuals()
+
+
+func _on_live_sale(bid: String, _amount: float, msg: String) -> void:
+	var biz: Dictionary = BusinessEngine.get_business_for_plot(plot_id)
+	if biz.is_empty() or str(biz.get("id", "")) != bid:
+		return
+	spawn_sale_popup(msg, Color(0.32, 0.96, 0.56))
+
+
+func spawn_sale_popup(text_msg: String, col: Color) -> void:
+	if _popup_container == null:
+		return
+	var lbl := Label3D.new()
+	lbl.text = text_msg
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lbl.font_size = 38
+	lbl.modulate = col
+	lbl.position = Vector3(randf_range(-1.2, 1.2), 3.4, plot_size.z * 0.45)
+	_popup_container.add_child(lbl)
+	var tw := create_tween()
+	tw.tween_property(lbl, "position:y", 5.6, 1.4)
+	tw.parallel().tween_property(lbl, "modulate:a", 0.0, 1.4)
+	tw.tween_callback(lbl.queue_free)
 
 
 func _on_plot_changed(pid: String, _biz: Dictionary) -> void:
@@ -140,18 +168,32 @@ func _build_claimed_storefront_visuals(biz: Dictionary) -> void:
 	awning.position = Vector3(0.0, 2.9, plot_size.z * 0.35)
 	_visual_root.add_child(awning)
 
-	var neon_bar := MeshInstance3D.new()
+	# Illuminated ground-floor storefront glass display window
+	var win := MeshInstance3D.new()
+	var wm := BoxMesh.new()
+	wm.size = Vector3(plot_size.x * 0.62, 1.85, 0.16)
+	win.mesh = wm
+	var wmat := StandardMaterial3D.new()
+	wmat.albedo_color = Color(0.75, 0.94, 1.0)
+	wmat.emission_enabled = true
+	wmat.emission = Color(0.95, 0.88, 0.65)
+	wmat.emission_energy_multiplier = 0.55
+	win.material_override = wmat
+	win.position = Vector3(0.0, 1.35, plot_size.z * 0.375 - 0.6)
+	_visual_root.add_child(win)
+
+	_neon_bar = MeshInstance3D.new()
 	var nm := BoxMesh.new()
 	nm.size = Vector3(plot_size.x * 0.82, 0.45, 0.25)
-	neon_bar.mesh = nm
+	_neon_bar.mesh = nm
 	var nmat := StandardMaterial3D.new()
 	nmat.albedo_color = brand_col
 	nmat.emission_enabled = true
 	nmat.emission = brand_col
 	nmat.emission_energy_multiplier = 1.4
-	neon_bar.material_override = nmat
-	neon_bar.position = Vector3(0.0, bm.size.y + 0.35, plot_size.z * 0.25)
-	_visual_root.add_child(neon_bar)
+	_neon_bar.material_override = nmat
+	_neon_bar.position = Vector3(0.0, bm.size.y + 0.35, plot_size.z * 0.25)
+	_visual_root.add_child(_neon_bar)
 
 	# Industry-specific storefront props (Crates, Solar Panels, Patio Table)
 	for i in range(mini(3, 1 + core_lv)):
@@ -217,7 +259,7 @@ func interact(_player: Node) -> void:
 		GameState.selected_plot_id = plot_id
 		EventBus.plot_lease_requested.emit(plot_id)
 		return
-	# Unload matching trunk cargo automatically if any, else open Business Hub focused on this venture
+	# Unload matching trunk cargo automatically if any, else open Street Shop Quick Menu
 	var unloaded: Dictionary = BusinessEngine.unload_trunk_to_business(str(biz.get("id", "")))
 	if unloaded.get("ok", false):
 		EventBus.toast_requested.emit(
@@ -227,4 +269,4 @@ func interact(_player: Node) -> void:
 		)
 		refresh_visuals()
 	else:
-		EventBus.ui_panel_requested.emit("business_hub")
+		EventBus.shop_quick_menu_requested.emit(str(biz.get("id", "")))

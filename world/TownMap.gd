@@ -23,6 +23,7 @@ var _rain_particles: GPUParticles3D
 
 var _streetlamps: Array = []
 var _building_window_mats: Array = []
+var _interior_props_root: Node3D
 var _in_interior: bool = false
 var _saved_exterior_pos: Vector3 = Vector3.ZERO
 var _hour_timer: float = 0.0
@@ -42,6 +43,7 @@ func _ready() -> void:
 	add_child(_interior_root)
 
 	_build_ground_and_roads()
+	_build_city_landmarks()
 	_build_districts_and_buildings()
 	_build_venture_plots_and_street_props()
 	_build_vehicles()
@@ -142,10 +144,110 @@ func _build_ground_and_roads() -> void:
 	for rx in [-105.0, -36.0, 36.0, 108.0]:
 		_add_road_strip(Vector3(rx, 0.02, 28.0), Vector3(10.0, 0.04, 270.0), road_mat, stripe_mat, false)
 
-	# Streetlamps along central intersections
+	# Streetlamps, crosswalks & benches along central avenues
 	for rx in [-36.0, 36.0]:
 		for rz in [-70.0, 0.0, 72.0, 130.0]:
 			_add_streetlamp(Vector3(rx + 6.5, 0.0, rz + 6.5))
+			_add_crosswalk(Vector3(rx, 0.03, rz))
+			_add_street_bench(Vector3(rx - 6.8, 0.0, rz + 8.0))
+
+
+func _add_crosswalk(pos: Vector3) -> void:
+	var wmat := StandardMaterial3D.new()
+	wmat.albedo_color = Color(0.95, 0.96, 0.98)
+	for i in range(-2, 3):
+		var bar := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(1.1, 0.03, 4.2)
+		bar.mesh = bm
+		bar.material_override = wmat
+		bar.position = pos + Vector3(float(i) * 1.9, 0.02, 0.0)
+		_world_root.add_child(bar)
+
+
+func _add_street_bench(pos: Vector3) -> void:
+	var bmat := StandardMaterial3D.new()
+	bmat.albedo_color = Color(0.55, 0.34, 0.18)
+	var seat := MeshInstance3D.new()
+	var sm := BoxMesh.new()
+	sm.size = Vector3(2.2, 0.45, 0.75)
+	seat.mesh = sm
+	seat.material_override = bmat
+	seat.position = pos + Vector3(0.0, 0.35, 0.0)
+	_world_root.add_child(seat)
+
+
+func _build_city_landmarks() -> void:
+	# 1. Meridian Plaza Illuminated Neon Fountain
+	var f_base := MeshInstance3D.new()
+	var fbm := CylinderMesh.new()
+	fbm.top_radius = 4.2
+	fbm.bottom_radius = 4.6
+	fbm.height = 0.7
+	f_base.mesh = fbm
+	f_base.material_override = TexFactory.get_material("sidewalk", Color(0.88, 0.88, 0.92))
+	f_base.position = Vector3(0.0, 0.35, 0.0)
+	_world_root.add_child(f_base)
+
+	var f_col := MeshInstance3D.new()
+	var fcm := CylinderMesh.new()
+	fcm.top_radius = 0.7
+	fcm.bottom_radius = 1.2
+	fcm.height = 3.2
+	f_col.mesh = fcm
+	var fmat := StandardMaterial3D.new()
+	fmat.albedo_color = Color(0.22, 0.88, 0.96)
+	fmat.emission_enabled = true
+	fmat.emission = Color(0.22, 0.88, 0.96)
+	fmat.emission_energy_multiplier = 1.1
+	f_col.material_override = fmat
+	f_col.position = Vector3(0.0, 1.8, 0.0)
+	_world_root.add_child(f_col)
+
+	# 2. Port Aurelia Coastal Lighthouse & Harbor Crane
+	var lh_pos := Vector3(52.0, 0.0, 162.0)
+	var tower := MeshInstance3D.new()
+	var tm := CylinderMesh.new()
+	tm.top_radius = 1.2
+	tm.bottom_radius = 2.0
+	tm.height = 14.0
+	tower.mesh = tm
+	tower.material_override = TexFactory.get_material("facade_stucco", Color(0.98, 0.95, 0.92))
+	tower.position = lh_pos + Vector3(0.0, 7.0, 0.0)
+	_world_root.add_child(tower)
+
+	var beacon := MeshInstance3D.new()
+	var bbm := CylinderMesh.new()
+	bbm.top_radius = 1.1
+	bbm.bottom_radius = 1.1
+	bbm.height = 1.6
+	beacon.mesh = bbm
+	var bmat := StandardMaterial3D.new()
+	bmat.albedo_color = Color(1.0, 0.86, 0.32)
+	bmat.emission_enabled = true
+	bmat.emission = Color(1.0, 0.82, 0.25)
+	bmat.emission_energy_multiplier = 1.6
+	beacon.material_override = bmat
+	beacon.position = lh_pos + Vector3(0.0, 14.6, 0.0)
+	_world_root.add_child(beacon)
+
+	var crane_mat := StandardMaterial3D.new()
+	crane_mat.albedo_color = Color(0.92, 0.54, 0.14)
+	var crane_mast := MeshInstance3D.new()
+	var cmm := BoxMesh.new()
+	cmm.size = Vector3(1.2, 16.0, 1.2)
+	crane_mast.mesh = cmm
+	crane_mast.material_override = crane_mat
+	crane_mast.position = Vector3(-52.0, 8.0, 158.0)
+	_world_root.add_child(crane_mast)
+
+	var crane_arm := MeshInstance3D.new()
+	var cam := BoxMesh.new()
+	cam.size = Vector3(16.0, 1.0, 1.2)
+	crane_arm.mesh = cam
+	crane_arm.material_override = crane_mat
+	crane_arm.position = Vector3(-46.0, 15.6, 158.0)
+	_world_root.add_child(crane_arm)
 
 
 func _add_road_strip(pos: Vector3, sz: Vector3, rmat: StandardMaterial3D, smat: StandardMaterial3D, horizontal: bool) -> void:
@@ -582,6 +684,60 @@ func _build_interior_room_template() -> void:
 	biz_term.position = Vector3(5.0, 0.0, -5.0)
 	_interior_root.add_child(biz_term)
 
+	_interior_props_root = Node3D.new()
+	_interior_root.add_child(_interior_props_root)
+
+
+func _rebuild_interior_props(interior_id: String, building_name: String) -> void:
+	if _interior_props_root == null:
+		return
+	for ch in _interior_props_root.get_children():
+		ch.queue_free()
+
+	var banner := Label3D.new()
+	banner.text = building_name.to_upper()
+	banner.position = Vector3(0.0, 4.4, -10.8)
+	banner.font_size = 44
+	banner.modulate = Color(0.95, 0.90, 0.45)
+	_interior_props_root.add_child(banner)
+
+	var accent := Color(0.24, 0.68, 0.88)
+	if interior_id == "apex_bank":
+		accent = Color(0.88, 0.72, 0.24)
+		_add_interior_box(Vector3(8.0, 1.2, 1.6), Color(0.28, 0.22, 0.16), Vector3(0.0, 0.6, -7.8))  # Teller counter
+		_add_interior_box(Vector3(3.2, 3.2, 0.8), Color(0.45, 0.48, 0.54), Vector3(0.0, 1.6, -11.2))  # Vault door
+	elif interior_id == "catalyst_lab":
+		accent = Color(0.22, 0.88, 0.66)
+		_add_interior_box(Vector3(6.5, 1.0, 1.8), Color(0.22, 0.28, 0.34), Vector3(0.0, 0.5, -2.5))  # Lab workbench
+		_add_interior_box(Vector3(1.4, 2.4, 1.4), accent, Vector3(0.0, 1.2, -8.5), true)  # Prototype core
+	elif interior_id == "expo_hall":
+		accent = Color(0.92, 0.36, 0.62)
+		_add_interior_box(Vector3(10.0, 0.8, 4.0), Color(0.18, 0.22, 0.32), Vector3(0.0, 0.4, -7.5))  # Demo stage
+		_add_interior_box(Vector3(1.2, 1.5, 0.8), accent, Vector3(0.0, 1.55, -6.5), true)  # Podium
+	elif interior_id == "city_hall":
+		accent = Color(0.32, 0.62, 0.92)
+		_add_interior_box(Vector3(7.0, 1.1, 1.4), Color(0.45, 0.32, 0.20), Vector3(0.0, 0.55, -7.5))  # Permit counter
+	else:
+		# Venture Incubator / Loft: Whiteboard + Pitch Table
+		_add_interior_box(Vector3(6.0, 2.4, 0.2), Color(0.95, 0.97, 0.99), Vector3(0.0, 2.4, -11.4))  # Whiteboard
+		_add_interior_box(Vector3(4.5, 0.9, 2.2), accent, Vector3(0.0, 0.45, -1.5))
+
+
+func _add_interior_box(sz: Vector3, col: Color, pos: Vector3, glowing: bool = false) -> void:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = sz
+	mi.mesh = bm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = col
+	if glowing:
+		mat.emission_enabled = true
+		mat.emission = col
+		mat.emission_energy_multiplier = 0.9
+	mi.material_override = mat
+	mi.position = pos
+	_interior_props_root.add_child(mi)
+
 
 func enter_interior(interior_id: String, building_name: String, purpose: String, exterior_pos: Vector3) -> void:
 	if interior_id.is_empty():
@@ -592,6 +748,7 @@ func enter_interior(interior_id: String, building_name: String, purpose: String,
 		return
 	_saved_exterior_pos = exterior_pos
 	_in_interior = true
+	_rebuild_interior_props(interior_id, building_name)
 	player.global_position = _interior_root.global_position + Vector3(0.0, 1.0, 6.5)
 	EventBus.interior_entered.emit(interior_id, building_name)
 	EventBus.toast_requested.emit("Entered " + building_name, "Use terminals inside or [E] at the exit door.", "info")
@@ -676,11 +833,11 @@ func _update_day_night_lighting() -> void:
 	var env: Environment = _world_env.environment
 	if is_night:
 		_sun_light.light_energy = 0.22
-		env.background_color = Color(0.08, 0.12, 0.22)
-		env.ambient_light_energy = 0.35
+		env.background_color = Color(0.07, 0.10, 0.20)
+		env.ambient_light_energy = 0.38
 	elif h >= 17.0:
 		_sun_light.light_energy = 0.78
-		env.background_color = Color(0.86, 0.56, 0.42)
+		env.background_color = Color(0.92, 0.44, 0.48)
 		env.ambient_light_energy = 0.68
 	else:
 		_sun_light.light_energy = 1.05

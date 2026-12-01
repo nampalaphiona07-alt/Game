@@ -143,7 +143,7 @@ def check_data_integrity() -> list[str]:
             errors.append(f"Plot {p['id']} references unknown district {p['district_id']}")
 
     # Check WAV assets exist
-    for wav in ["alert_pop.wav", "cash_chime.wav", "city_ambient_loop.wav", "milestone_fanfare.wav", "synth_coast_fm.wav", "ui_click.wav"]:
+    for wav in ["alert_pop.wav", "car_horn.wav", "cash_chime.wav", "city_ambient_loop.wav", "engine_hum.wav", "milestone_fanfare.wav", "synth_coast_fm.wav", "ui_click.wav"]:
         if not os.path.exists(os.path.join(ROOT, "assets/audio", wav)):
             errors.append(f"Missing audio asset: assets/audio/{wav}")
 

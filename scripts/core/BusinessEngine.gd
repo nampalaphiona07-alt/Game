@@ -75,6 +75,12 @@ func create_business(
 		"good_id": good_id,
 		"is_mvp": is_mvp,
 		"vanity_remodel_bought": false,
+		"cold_chain_equipped": GameState.has_cold_chain_vehicle(),
+		"beachhead_focus": segs[0] if not segs.is_empty() else "everyone",
+		"pilot_mode": "",
+		"cofounder": {},
+		"cash_drawer": 0.0,
+		"spoilage_counter": 0,
 		"cash": 250.0 if not is_mvp else 80.0,
 		"asset_value": snappedf(setup_cost * 0.65, 0.01),
 		"price": float(good.get("base_price", 20.0)),
@@ -277,8 +283,129 @@ func unload_trunk_to_business(biz_id: String) -> Dictionary:
 	var inv: Dictionary = biz.get("inventory", {})
 	inv[good_id] = int(inv.get(good_id, 0)) + taken
 	biz["inventory"] = inv
+	if GameState.has_cold_chain_vehicle():
+		biz["cold_chain_equipped"] = true
 	EventBus.business_updated.emit(biz_id)
 	return {"ok": true, "unloaded": taken}
+
+
+func buy_cold_chain_upgrade(biz_id: String) -> Dictionary:
+	var biz: Dictionary = get_business(biz_id)
+	if biz.is_empty():
+		return {"ok": false, "error": "Business not found."}
+	if bool(biz.get("cold_chain_equipped", false)):
+		return {"ok": false, "error": "Cold-Chain refrigeration already installed."}
+	if not _spend_biz_or_personal(biz, 220.0, "Cold-Chain unit for %s" % biz.get("name", "")):
+		return {"ok": false, "error": "Need $220 for Cold-Chain refrigeration."}
+	biz["cold_chain_equipped"] = true
+	GameState.add_knowledge("operations", 6.0)
+	EventBus.business_updated.emit(biz_id)
+	return {"ok": true}
+
+
+func recruit_cofounder(biz_id: String, role: String, equity_pct: float) -> Dictionary:
+	var biz: Dictionary = get_business(biz_id)
+	if biz.is_empty():
+		return {"ok": false, "error": "Business not found."}
+	if not biz.get("cofounder", {}).is_empty():
+		return {"ok": false, "error": "Co-Founder already partnered at this venture."}
+	var eq: float = clampf(equity_pct, 5.0, 50.0)
+	if GameState.equity_sold_pct + eq > 90.0:
+		return {"ok": false, "error": "Total equity shared would exceed 90%."}
+	var cf_name: String = "Devon Brooks (Tech Maker)" if role == "maker" else "Sonia Alvarez (Growth Connector)"
+	biz["cofounder"] = {
+		"name": cf_name,
+		"role": role,
+		"equity_pct": eq,
+	}
+	if role == "maker":
+		biz["quality"] = minf(99.0, float(biz.get("quality", 55.0)) + (12.0 if eq >= 30.0 else 3.0))
+	else:
+		biz["pmf_score"] = minf(99.0, float(biz.get("pmf_score", 45.0)) + (10.0 if eq >= 30.0 else 2.0))
+	GameState.add_knowledge("leadership", 10.0)
+	if eq < 25.0:
+		GameState.adjust_score("employee_welfare", -6.0)
+	else:
+		GameState.adjust_score("employee_welfare", 6.0)
+	EventBus.business_updated.emit(biz_id)
+	return {"ok": true, "cofounder": biz["cofounder"]}
+
+
+func run_pilot_program(biz_id: String, symbolic_fee: bool) -> Dictionary:
+	var biz: Dictionary = get_business(biz_id)
+	if biz.is_empty():
+		return {"ok": false, "error": "Business not found."}
+	if symbolic_fee:
+		biz["pilot_mode"] = "symbolic"
+		biz["pmf_score"] = minf(99.0, float(biz.get("pmf_score", 45.0)) + 10.0)
+		biz["satisfaction"] = minf(99.0, float(biz.get("satisfaction", 58.0)) + 6.0)
+		GameState.add_personal_cash(45.0, "Symbolic Pilot fees (%s)" % biz.get("name", ""))
+		GameState.add_knowledge("marketing_sales", 8.0)
+	else:
+		biz["pilot_mode"] = "free"
+		biz["pmf_score"] = maxf(20.0, float(biz.get("pmf_score", 45.0)) - 3.0)
+	EventBus.business_updated.emit(biz_id)
+	return {"ok": true, "mode": biz["pilot_mode"]}
+
+
+func set_beachhead_focus(biz_id: String, segment_id: String) -> Dictionary:
+	var biz: Dictionary = get_business(biz_id)
+	if biz.is_empty():
+		return {"ok": false, "error": "Business not found."}
+	biz["beachhead_focus"] = segment_id
+	if segment_id != "everyone":
+		biz["target_segments"] = [segment_id]
+		GameState.add_knowledge("value_proposition", 5.0)
+	EventBus.business_updated.emit(biz_id)
+	return {"ok": true, "beachhead_focus": segment_id}
+
+
+func process_live_street_purchase(biz_id: String) -> Dictionary:
+	var biz: Dictionary = get_business(biz_id)
+	if biz.is_empty():
+		return {"ok": false, "reason": "closed"}
+	var good_id: String = str(biz.get("good_id", ""))
+	var inv: Dictionary = biz.get("inventory", {})
+	var stock: int = int(inv.get(good_id, 0))
+	if stock <= 0:
+		return {"ok": false, "reason": "Sold out!"}
+	var dist_id: String = str(biz.get("district_id", ""))
+	var m_entry: Dictionary = Economy.get_market_entry(dist_id, good_id)
+	var mkt_price: float = float(m_entry.get("market_price", 20.0))
+	var price: float = float(biz.get("price", mkt_price))
+	var util: Dictionary = Economy.calculate_npc_purchase_utility(
+		price,
+		float(biz.get("quality", 58.0)),
+		GameState.reputation,
+		0.78,
+		mkt_price,
+		0.55,
+		0.22 if GameState.good_discovery_count >= 2 else 0.0
+	)
+	if randf() > clampf(float(util.get("conversion_prob", 0.35)), 0.15, 0.90):
+		var msg: String = "Too pricey!" if price > mkt_price * 1.15 else "Need higher quality!"
+		return {"ok": false, "reason": msg}
+	inv[good_id] = stock - 1
+	biz["inventory"] = inv
+	biz["cash_drawer"] = snappedf(float(biz.get("cash_drawer", 0.0)) + price, 0.01)
+	biz["total_revenue"] = snappedf(float(biz.get("total_revenue", 0.0)) + price, 0.01)
+	biz["last_units_sold"] = int(biz.get("last_units_sold", 0)) + 1
+	EventBus.live_sale_occurred.emit(biz_id, price, "+$%.0f!" % price)
+	EventBus.business_updated.emit(biz_id)
+	return {"ok": true, "amount": price}
+
+
+func collect_shop_drawer(biz_id: String) -> Dictionary:
+	var biz: Dictionary = get_business(biz_id)
+	if biz.is_empty():
+		return {"ok": false, "amount": 0.0}
+	var amt: float = float(biz.get("cash_drawer", 0.0))
+	if amt <= 0.01:
+		return {"ok": false, "amount": 0.0}
+	biz["cash_drawer"] = 0.0
+	GameState.add_personal_cash(amt, "Register sweep from %s" % biz.get("name", ""))
+	EventBus.business_updated.emit(biz_id)
+	return {"ok": true, "amount": amt}
 
 
 func purchase_vehicle(vehicle_id: String) -> Dictionary:
@@ -464,7 +591,26 @@ func _simulate_single_business_day(biz: Dictionary, current_day: int) -> Diction
 	var available_stock: int = int(inv.get(good_id, 0))
 	var units_sold: int = mini(raw_demand_units, available_stock)
 	inv[good_id] = available_stock - units_sold
+
+	# Perishable spoilage check (data/goods.json perishable_days)
+	var perish_days: int = int(good.get("perishable_days", 0))
+	if perish_days > 0 and int(inv.get(good_id, 0)) > 0:
+		var shelf_limit: int = perish_days * (2 if bool(biz.get("cold_chain_equipped", false)) else 1)
+		var sc: int = int(biz.get("spoilage_counter", 0)) + 1
+		if sc >= shelf_limit:
+			var spoiled: int = maxi(1, int(floor(float(inv[good_id]) * 0.25)))
+			inv[good_id] = maxi(0, int(inv[good_id]) - spoiled)
+			sc = 0
+			BusinessReasoningEngine.trigger_spoilage_rule(biz, good.get("name", good_id), spoiled, current_day)
+		biz["spoilage_counter"] = sc
+
 	biz["inventory"] = inv
+
+	# Auto-sweep uncollected street register cash into business cash at end of day
+	var drawer: float = float(biz.get("cash_drawer", 0.0))
+	if drawer > 0.0:
+		biz["cash"] = snappedf(float(biz.get("cash", 0.0)) + drawer, 0.01)
+		biz["cash_drawer"] = 0.0
 
 	if raw_demand_units > available_stock and available_stock <= 1:
 		biz["stockout_days"] = int(biz.get("stockout_days", 0)) + 1

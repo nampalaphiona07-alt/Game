@@ -3,6 +3,36 @@ extends Node
 ## executes evidence-based dialogue/mentor/bank/city-hall actions,
 ## and produces educational feedback reports.
 
+const FOUNDATION_GRANTS: Array = [
+	{
+		"id": "grant_civic_spark",
+		"name": "Runway Civic Spark Grant",
+		"ask": 450.0,
+		"base_prob": 0.65,
+		"focus": "community_impact",
+		"req_discovery": 2,
+		"desc": "Supports neighborhood-first ventures validated via customer discovery (non-dilutive).",
+	},
+	{
+		"id": "grant_green_harbor",
+		"name": "Harbor Sustainability Foundation",
+		"ask": 850.0,
+		"base_prob": 0.50,
+		"focus": "sustainability",
+		"req_discovery": 3,
+		"desc": "Funds low-waste, cold-chain, or clean-energy ventures with strong sustainability metrics.",
+	},
+	{
+		"id": "grant_impact_scale",
+		"name": "Aurelia Future Builders Award",
+		"ask": 1400.0,
+		"base_prob": 0.40,
+		"focus": "pmf",
+		"req_discovery": 4,
+		"desc": "Backs proven ventures with traction, pilot validation, and measurable community outcomes.",
+	},
+]
+
 
 func record_discovery_interview(npc_id: String, good_question: bool, pain_id: String = "fresh_local_nutrition") -> void:
 	if not GameState.interviewed_npcs.has(npc_id):
@@ -204,33 +234,17 @@ func execute_dialogue_action(action_id: String, npc_id: String) -> String:
 				return "Signed wholesale resilience contract (-15% unit wholesale cost)!"
 			return "Need $300 deposit for wholesale supply contract."
 		"negotiate_supplier_batna":
-			if GameState.has_flag("supplier_contract_signed"):
-				return "Wholesale contract already active."
-			var has_batna: bool = GameState.visited_districts.size() >= 3 or GameState.personal_cash >= 900.0
-			if not has_batna:
-				return "Weak BATNA: Scout at least 3 districts (Sunvalley/Port/Ironworks) or hold $900 cash before demanding premier terms."
-			if GameState.spend_personal_cash(220.0, "BATNA Win-Win Wholesale Agreement"):
-				GameState.set_flag("supplier_contract_signed", true)
-				GameState.set_flag("batna_wholesale_bonus", true)
-				GameState.adjust_score("business_resilience", 15.0)
-				GameState.add_knowledge("marketing_sales", 12.0)
-				return "Win-Win BATNA Deal! Saved $80 on deposit + locked in premier supplier reliability."
-			return "Need $220 deposit."
+			EventBus.negotiation_requested.emit("tomas_vega")
+			return "Opening live BATNA Wholesale Negotiation Table with Tomas Vega..."
+		"open_negotiation_marcus":
+			EventBus.negotiation_requested.emit("marcus_cole")
+			return "Opening live BATNA Loan Negotiation Table with Marcus Cole..."
 		"pitch_angel_seed":
-			if GameState.has_flag("angel_seed_raised"):
-				return "Seed round already closed with Harbor Angel Syndicate."
-			if BusinessEngine.businesses.is_empty():
-				return "Launch and operate a venture with real traction before pitching angels."
-			var best_pmf: float = 0.0
-			for b in BusinessEngine.businesses:
-				best_pmf = maxf(best_pmf, float(b.get("pmf_score", 0.0)))
-			if best_pmf < 55.0:
-				return "Nadia Kerr passed for now: demonstrate PMF >= 55% first (currently %.1f%%)." % best_pmf
-			GameState.set_flag("angel_seed_raised", true)
-			GameState.equity_sold_pct = minf(40.0, GameState.equity_sold_pct + 10.0)
-			GameState.add_personal_cash(3000.0, "Harbor Angel Syndicate Seed Round (10% equity)")
-			GameState.add_knowledge("advanced_entrepreneurship", 15.0)
-			return "Seed Round Closed! +$3,000 growth capital (10% equity)."
+			EventBus.negotiation_requested.emit("nadia_kerr")
+			return "Opening Angel Term-Sheet Negotiation Table with Nadia Kerr..."
+		"open_pitch_simulator":
+			EventBus.pitch_simulator_requested.emit()
+			return "Opening 40-Second Story-First Pitch Simulator..."
 		"pitch_angel_standout":
 			if GameState.has_flag("angel_seed_raised"):
 				return "Seed round already closed."
@@ -364,3 +378,164 @@ func complete_concierge_delivery() -> Dictionary:
 		"cash"
 	)
 	return {"ok": true, "payout": payout}
+
+
+func get_negotiation_profile(npc_id: String) -> Dictionary:
+	var has_intel: bool = not GameState.scouted_competitors.is_empty() or GameState.good_discovery_count >= 3
+	var best_pmf: float = 0.0
+	for b in BusinessEngine.businesses:
+		best_pmf = maxf(best_pmf, float(b.get("pmf_score", 0.0)))
+	match npc_id:
+		"tomas_vega":
+			return {
+				"npc_id": "tomas_vega",
+				"name": "Tomas Vega (Wholesale Supplier)",
+				"goal": "Negotiate bulk wholesale discount (10% -> 24%)",
+				"batna_strength": 75.0 if has_intel else 40.0,
+				"batna_hint": "Cite MetroMart intel & Port Aurelia alternative route" if has_intel else "Scout MetroMart first for stronger BATNA!",
+				"base_offer": 12.0,
+				"max_offer": 24.0,
+				"unit": "% discount",
+			}
+		"marcus_cole":
+			return {
+				"npc_id": "marcus_cole",
+				"name": "Marcus Cole (Apex Civic Bank)",
+				"goal": "Negotiate working-capital loan rate (12% -> 5.5% APR)",
+				"batna_strength": 78.0 if GameState.reputation >= 45.0 else 45.0,
+				"batna_hint": "Highlight cash flow & Foundation grant options" if GameState.reputation >= 45.0 else "Build reputation >= 45 for low-rate leverage.",
+				"base_offer": 11.0,
+				"max_offer": 5.5,
+				"unit": "% APR",
+			}
+		_:
+			return {
+				"npc_id": "nadia_kerr",
+				"name": "Nadia Kerr (Harbor Angel Syndicate)",
+				"goal": "Negotiate $2,200 Angel equity dilution (18% -> 7%)",
+				"batna_strength": 82.0 if best_pmf >= 55.0 else 38.0,
+				"batna_hint": "Lead with PMF >= 55% + Stand-Out traction!" if best_pmf >= 55.0 else "Raise PMF >= 55% before term-sheet talks.",
+				"base_offer": 18.0,
+				"max_offer": 7.0,
+				"unit": "% equity",
+			}
+
+
+func apply_negotiation_outcome(npc_id: String, final_val: float, trust: float) -> Dictionary:
+	GameState.negotiations_won[npc_id] = {"value": final_val, "trust": trust, "day": GameState.day}
+	GameState.add_knowledge("leadership", 10.0)
+	GameState.add_knowledge("financial_management", 8.0)
+	match npc_id:
+		"tomas_vega":
+			GameState.set_flag("supplier_contract_signed", true)
+			if final_val >= 18.0:
+				GameState.set_flag("batna_supplier_deal", true)
+			EventBus.toast_requested.emit("Wholesale Deal Closed", "Signed %d%% wholesale discount with Tomas Vega!" % int(round(final_val)), "success")
+		"marcus_cole":
+			GameState.set_flag("bank_loan_approved", true)
+			var loan_amt: float = 1200.0 if final_val <= 8.5 else 850.0
+			GameState.personal_cash = snappedf(GameState.personal_cash + loan_amt, 0.01)
+			GameState.bank_debt = snappedf(GameState.bank_debt + loan_amt, 0.01)
+			GameState.record_ledger("loan", loan_amt, "Negotiated Bank Loan @ %.1f%% APR" % final_val)
+			EventBus.toast_requested.emit("Loan Closed", "Borrowed $%.0f at %.1f%% APR (Trust %d%%)!" % [loan_amt, final_val, int(trust)], "cash")
+		"nadia_kerr":
+			var eq: float = clampf(final_val, 6.0, 22.0)
+			if GameState.equity_sold_pct + eq <= 90.0:
+				GameState.equity_sold_pct += eq
+				GameState.add_personal_cash(2200.0, "Angel Term Sheet closed (%.1f%% equity)" % eq)
+				GameState.set_flag("angel_funding_secured", true)
+				EventBus.toast_requested.emit("Term Sheet Signed!", "Raised $2,200 for %.1f%% equity!" % eq, "cash")
+	return {"ok": true}
+
+
+func evaluate_story_pitch(story_key: String, traction_key: String, beachhead_key: String, ask_key: String, investor_type: String) -> Dictionary:
+	var score: float = 25.0
+	var feedback: Array = []
+
+	if story_key == "personal_discovery":
+		score += 24.0
+		feedback.append("Strong story-first opening: connecting your discovery moment within 40s hooks listeners.")
+	elif story_key == "buzzword_tam":
+		score += 6.0
+		feedback.append("Opening with macro TAM hype feels generic; Harvard i-lab advises starting with the human story.")
+	else:
+		score += 14.0
+		feedback.append("Clear problem framing, though adding your personal 'why' builds deeper conviction.")
+
+	var best_pmf: float = 0.0
+	var total_units: int = 0
+	for b in BusinessEngine.businesses:
+		best_pmf = maxf(best_pmf, float(b.get("pmf_score", 0.0)))
+		total_units += int(b.get("last_units_sold", 0))
+
+	if traction_key == "paying_repeat":
+		score += (26.0 if (best_pmf >= 52.0 or GameState.concierge_deliveries_completed >= 1) else 14.0)
+		feedback.append("Leading with verified repeat customers & Concierge evidence lowers perceived execution risk.")
+	elif traction_key == "symbolic_pilot":
+		score += 20.0
+		feedback.append("Citing symbolic-fee pilot LOIs demonstrates real buyer skin-in-the-game.")
+	else:
+		score += 5.0
+		feedback.append("Waitlist vanity numbers rarely convince seasoned angels or VCs.")
+
+	if beachhead_key == "narrow_mvs":
+		score += 16.0
+		feedback.append("Focused 'Hell Yes' beachhead beats trying to serve everyone.")
+	else:
+		score += 5.0
+		feedback.append("Boiling the ocean with 'everyone' dilutes GTM credibility.")
+
+	if ask_key == "milestone_tied":
+		score += 12.0
+		feedback.append("Tying the ask to concrete 90-day milestones earns investor confidence.")
+	else:
+		score += 5.0
+
+	if investor_type == "impact_foundation" and float(GameState.scorecard.get("community_impact", 45.0)) >= 52.0:
+		score += 6.0
+	elif investor_type == "skeptical_vc" and GameState.good_discovery_count < 3:
+		score -= 8.0
+		feedback.append("Skeptical VC pushed back on thin discovery interview count (< 3).")
+
+	score = clampf(score, 10.0, 100.0)
+	if score > GameState.pitch_best_score:
+		GameState.pitch_best_score = score
+	GameState.add_knowledge("marketing_sales", 7.0)
+	if score >= 75.0:
+		GameState.adjust_score("reputation", 4.0)
+		GameState.set_flag("pitch_mastered", true)
+	return {"score": snappedf(score, 0.1), "feedback": feedback}
+
+
+func apply_foundation_grant(grant_id: String, biz_id: String) -> Dictionary:
+	if grant_id in GameState.foundation_grants_won:
+		return {"ok": false, "error": "Grant already awarded!"}
+	var grant: Dictionary = {}
+	for g in FOUNDATION_GRANTS:
+		if g["id"] == grant_id:
+			grant = g
+			break
+	if grant.is_empty():
+		return {"ok": false, "error": "Unknown grant."}
+	if GameState.good_discovery_count < int(grant.get("req_discovery", 2)):
+		return {"ok": false, "error": "Need %d validated discovery interviews before applying." % int(grant.get("req_discovery", 2))}
+	var biz: Dictionary = BusinessEngine.get_business(biz_id)
+	var prob: float = float(grant.get("base_prob", 0.5))
+	if not biz.is_empty() and float(biz.get("pmf_score", 45.0)) >= 55.0:
+		prob += 0.18
+	if float(GameState.scorecard.get("sustainability", 55.0)) >= 62.0:
+		prob += 0.12
+	if GameState.pitch_best_score >= 72.0:
+		prob += 0.15
+	prob = clampf(prob, 0.15, 0.96)
+	var expected_val: float = snappedf(float(grant["ask"]) * prob, 0.01)
+	if randf() <= prob:
+		GameState.foundation_grants_won.append(grant_id)
+		var award: float = float(grant["ask"])
+		GameState.add_personal_cash(award, "Foundation Grant: %s (non-dilutive)" % grant["name"])
+		GameState.adjust_score("community_impact", 5.0)
+		GameState.add_knowledge("financial_management", 8.0)
+		EventBus.toast_requested.emit("Foundation Grant Won!", "+$%.0f non-dilutive awarded (Ask×Prob $%.0f)!" % [award, expected_val], "cash")
+		return {"ok": true, "won": true, "award": award, "prob": prob, "expected": expected_val}
+	EventBus.toast_requested.emit("Grant Deferred", "Foundation requested more traction (%.0f%% odds). Boost PMF or Pitch score & reapply!" % (prob * 100.0), "warning")
+	return {"ok": true, "won": false, "prob": prob, "expected": expected_val}

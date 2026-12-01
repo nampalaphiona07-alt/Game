@@ -107,7 +107,29 @@ def generate_all() -> None:
         synth_fm.append(lead * 0.13 * env + bass * 0.10)
     write_wav("assets/audio/synth_coast_fm.wav", synth_fm, sr)
 
-    # 6. Original SVG icon
+    # 6. Procedural Vehicle Engine Hum loop (2.0s warm low rumble)
+    eng = []
+    for i in range(int(sr * 2.0)):
+        t = i / sr
+        s = (
+            0.14 * math.sin(2.0 * math.pi * 55.0 * t)
+            + 0.08 * math.sin(2.0 * math.pi * 110.0 * t)
+            + 0.04 * math.sin(2.0 * math.pi * 165.0 * t)
+        )
+        eng.append(s)
+    write_wav("assets/audio/engine_hum.wav", eng, sr)
+
+    # 7. Arcade Car Horn (0.38s dual-tone coastal coupe horn)
+    horn = []
+    n_horn = int(sr * 0.38)
+    for i in range(n_horn):
+        t = i / sr
+        env = min(1.0, t / 0.02) * min(1.0, (0.38 - t) / 0.04)
+        s = (0.28 * math.sin(2.0 * math.pi * 415.3 * t) + 0.22 * math.sin(2.0 * math.pi * 523.25 * t)) * env
+        horn.append(s)
+    write_wav("assets/audio/car_horn.wav", horn, sr)
+
+    # 8. Original SVG icon
     svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">

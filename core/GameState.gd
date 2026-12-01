@@ -28,6 +28,10 @@ var scouted_competitors: Dictionary = {}
 var concierge_deliveries_completed: int = 0
 var active_delivery: Dictionary = {}
 var selected_plot_id: String = ""
+var foundation_grants_won: Array = []
+var pitch_best_score: float = 0.0
+var negotiations_won: Dictionary = {}
+var chronicle_headline: String = "RUNWAY CHRONICLE: Welcome to Runway City — talk to 3 locals before building!"
 
 var player_position: Vector3 = Vector3(-70.0, 1.0, -64.0)
 var current_district_id: String = "oakwood_commons"
@@ -117,6 +121,10 @@ func reset_new_game(p_name: String = "Alex Mercer", background: String = "Balanc
 	concierge_deliveries_completed = 0
 	active_delivery.clear()
 	selected_plot_id = ""
+	foundation_grants_won.clear()
+	pitch_best_score = 0.0
+	negotiations_won.clear()
+	chronicle_headline = "RUNWAY CHRONICLE: Spring opens across Runway City — Oakwood & Harborfront foot traffic steady."
 	player_position = Vector3(-70.0, 1.0, -64.0)
 	current_district_id = "oakwood_commons"
 	visited_districts = {"oakwood_commons": true}
@@ -364,6 +372,10 @@ func serialize() -> Dictionary:
 		"scouted_competitors": scouted_competitors.duplicate(true),
 		"concierge_deliveries_completed": concierge_deliveries_completed,
 		"active_delivery": active_delivery.duplicate(true),
+		"foundation_grants_won": foundation_grants_won.duplicate(),
+		"pitch_best_score": pitch_best_score,
+		"negotiations_won": negotiations_won.duplicate(true),
+		"chronicle_headline": chronicle_headline,
 		"player_position": [player_position.x, player_position.y, player_position.z],
 		"current_district_id": current_district_id,
 		"visited_districts": visited_districts.duplicate(true),
@@ -411,6 +423,10 @@ func deserialize(data: Dictionary) -> void:
 	scouted_competitors = data.get("scouted_competitors", {}).duplicate(true)
 	concierge_deliveries_completed = int(data.get("concierge_deliveries_completed", 0))
 	active_delivery = data.get("active_delivery", {}).duplicate(true)
+	foundation_grants_won = data.get("foundation_grants_won", []).duplicate()
+	pitch_best_score = float(data.get("pitch_best_score", 0.0))
+	negotiations_won = data.get("negotiations_won", {}).duplicate(true)
+	chronicle_headline = str(data.get("chronicle_headline", chronicle_headline))
 	var pos_arr: Array = data.get("player_position", [-70.0, 1.0, -64.0])
 	if pos_arr.size() >= 3:
 		player_position = Vector3(float(pos_arr[0]), float(pos_arr[1]), float(pos_arr[2]))
