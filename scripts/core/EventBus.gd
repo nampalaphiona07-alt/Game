@@ -31,6 +31,11 @@ signal negotiation_requested(npc_id: String)
 signal pitch_simulator_requested()
 signal live_sale_occurred(business_id: String, amount: float, message: String)
 signal chronicle_updated(headline: String)
+signal heat_changed(stars: int)
+signal vehicle_hp_changed(hp: float, max_hp: float)
+signal vehicle_mission_updated(mission: Dictionary)
+signal briefcase_collected(count: int, total: int)
+signal stunt_jump_landed(count: int, bonus: float)
 
 
 func _ready() -> void:
@@ -55,6 +60,7 @@ func _ensure_input_actions() -> void:
 		"open_pause": [KEY_ESCAPE],
 		"radio_cycle": [KEY_R],
 		"car_horn": [KEY_H],
+		"vehicle_mission_toggle": [KEY_G],
 	}
 	for action_name in bindings.keys():
 		if not InputMap.has_action(action_name):

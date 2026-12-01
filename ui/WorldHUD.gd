@@ -14,6 +14,7 @@ const NegotiationScript := preload("res://ui/NegotiationUI.gd")
 const PitchSimScript := preload("res://ui/PitchSimulatorUI.gd")
 
 var _top_stats_lbl: Label
+var _heat_lbl: Label
 var _chronicle_lbl: Label
 var _mission_title_lbl: Label
 var _mission_body_lbl: Label
@@ -36,12 +37,44 @@ var _dock_picker_ui: PanelContainer
 var _negotiation_ui: PanelContainer
 var _pitch_sim_ui: PanelContainer
 var _pause_panel: PanelContainer
+var _drive_lbl: Label
 
 
 func _ready() -> void:
 	_build_hud()
+	_apply_vice_coast_theme()
 	_connect_signals()
 	_refresh_hud()
+
+
+func _apply_vice_coast_theme() -> void:
+	var th := Theme.new()
+	var pstyle := StyleBoxFlat.new()
+	pstyle.bg_color = Color(0.06, 0.11, 0.18, 0.94)
+	pstyle.border_color = Color(0.18, 0.72, 0.78, 0.75)
+	pstyle.set_border_width_all(2)
+	pstyle.set_corner_radius_all(8)
+	th.set_stylebox("panel", "PanelContainer", pstyle)
+
+	var btn_norm := StyleBoxFlat.new()
+	btn_norm.bg_color = Color(0.12, 0.22, 0.34, 0.95)
+	btn_norm.border_color = Color(0.24, 0.68, 0.76, 0.7)
+	btn_norm.set_border_width_all(1)
+	btn_norm.set_corner_radius_all(6)
+	btn_norm.content_margin_left = 10
+	btn_norm.content_margin_right = 10
+	btn_norm.content_margin_top = 6
+	btn_norm.content_margin_bottom = 6
+	th.set_stylebox("normal", "Button", btn_norm)
+
+	var btn_hover := btn_norm.duplicate()
+	btn_hover.bg_color = Color(0.18, 0.36, 0.50, 0.98)
+	btn_hover.border_color = Color(0.42, 0.92, 0.88, 0.95)
+	th.set_stylebox("hover", "Button", btn_hover)
+
+	for ch in get_children():
+		if ch is Control:
+			(ch as Control).theme = th
 
 
 func _build_hud() -> void:
@@ -62,6 +95,10 @@ func _build_hud() -> void:
 	_top_stats_lbl = Label.new()
 	_top_stats_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	th.add_child(_top_stats_lbl)
+
+	_heat_lbl = Label.new()
+	_heat_lbl.modulate = Color(1.0, 0.82, 0.28)
+	th.add_child(_heat_lbl)
 
 	var next_day_btn := Button.new()
 	next_day_btn.text = "Advance Day (+1)"
@@ -129,6 +166,18 @@ func _build_hud() -> void:
 	_prompt_lbl.add_theme_font_size_override("font_size", 18)
 	_prompt_lbl.modulate = Color(1.0, 0.96, 0.72)
 	add_child(_prompt_lbl)
+
+	# Driving Telemetry Pill (Speed, Radio & Cold-Chain)
+	_drive_lbl = Label.new()
+	_drive_lbl.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_drive_lbl.offset_left = -240
+	_drive_lbl.offset_right = 240
+	_drive_lbl.offset_top = -132
+	_drive_lbl.offset_bottom = -104
+	_drive_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_drive_lbl.modulate = Color(0.45, 0.95, 0.88)
+	_drive_lbl.visible = false
+	add_child(_drive_lbl)
 
 	# Bottom Quick Hotbar
 	var hotbar := HBoxContainer.new()
@@ -300,6 +349,11 @@ func _connect_signals() -> void:
 	)
 	EventBus.reflection_report_ready.connect(_on_reflection_ready)
 	EventBus.delivery_mission_updated.connect(func(_d: Dictionary) -> void: _refresh_hud())
+	EventBus.vehicle_mission_updated.connect(func(_m: Dictionary) -> void: _refresh_hud())
+	EventBus.heat_changed.connect(func(_s: int) -> void: _refresh_hud())
+	EventBus.briefcase_collected.connect(func(_c: int, _t: int) -> void: _refresh_hud())
+	EventBus.stunt_jump_landed.connect(func(_c: int, _b: float) -> void: _refresh_hud())
+	EventBus.vehicle_hp_changed.connect(func(_h: float, _m: float) -> void: _refresh_hud())
 	EventBus.interaction_prompt_changed.connect(func(txt: String) -> void: _prompt_lbl.text = txt)
 	EventBus.economy_day_ticked.connect(func(_d: int, _s: Dictionary) -> void: _refresh_hud())
 	EventBus.mission_updated.connect(func(_c: int) -> void: _refresh_hud())
@@ -318,7 +372,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("open_journal") or event.is_action_pressed("open_inventory"):
 		_open_panel_by_name("journal")
 	elif event.is_action_pressed("open_pause"):
-		_open_panel_by_name("pause")
+		if _is_any_modal_open() and not _pause_panel.visible:
+			_close_all_modals()
+			_refresh_hud()
+		else:
+			_open_panel_by_name("pause")
 
 
 func _open_panel_by_name(panel_name: String) -> void:
@@ -358,38 +416,38 @@ func _open_panel_by_name(panel_name: String) -> void:
 				_dealership_ui.open_dealership()
 			"pause":
 				_pause_panel.visible = true
-		_set_town_modal(true)
+	_sync_modal_lock()
 	_refresh_hud()
 
 
 func _on_dialogue_requested(npc_id: String, npc_name: String, dialogue_id: String, npc_role: String) -> void:
 	_close_all_modals()
 	_dialogue_ui.open_dialogue(npc_id, npc_name, dialogue_id, npc_role)
-	_set_town_modal(true)
+	_sync_modal_lock()
 
 
 func _on_shop_quick_requested(biz_id: String) -> void:
 	_close_all_modals()
 	_shop_quick_ui.open_for_business(biz_id)
-	_set_town_modal(true)
+	_sync_modal_lock()
 
 
 func _on_dock_picker_requested(dock_name: String) -> void:
 	_close_all_modals()
 	_dock_picker_ui.open_picker(dock_name)
-	_set_town_modal(true)
+	_sync_modal_lock()
 
 
 func _on_negotiation_requested(npc_id: String) -> void:
 	_close_all_modals()
 	_negotiation_ui.open_negotiation(npc_id)
-	_set_town_modal(true)
+	_sync_modal_lock()
 
 
 func _on_pitch_sim_requested() -> void:
 	_close_all_modals()
 	_pitch_sim_ui.open_sim()
-	_set_town_modal(true)
+	_sync_modal_lock()
 
 
 func _on_reflection_ready(report: Dictionary) -> void:
@@ -405,8 +463,8 @@ func _on_reflection_ready(report: Dictionary) -> void:
 	_diag_panel.visible = true
 
 
-func _close_all_modals() -> void:
-	var any_was_open: bool = (
+func _is_any_modal_open() -> bool:
+	return (
 		_biz_hub.visible
 		or _strat_board.visible
 		or _dialogue_ui.visible
@@ -419,6 +477,9 @@ func _close_all_modals() -> void:
 		or _pitch_sim_ui.visible
 		or _pause_panel.visible
 	)
+
+
+func _close_all_modals() -> void:
 	_biz_hub.visible = false
 	_strat_board.visible = false
 	_dialogue_ui.visible = false
@@ -430,19 +491,18 @@ func _close_all_modals() -> void:
 	_negotiation_ui.visible = false
 	_pitch_sim_ui.visible = false
 	_pause_panel.visible = false
-	if any_was_open:
-		_set_town_modal(false)
+	_sync_modal_lock()
 
 
 func _on_modal_closed() -> void:
-	_set_town_modal(false)
+	_sync_modal_lock()
 	_refresh_hud()
 
 
-func _set_town_modal(is_open: bool) -> void:
+func _sync_modal_lock() -> void:
 	var town := get_tree().get_first_node_in_group("town_map")
 	if town != null and town.has_method("set_ui_modal_open"):
-		town.set_ui_modal_open(is_open)
+		town.set_ui_modal_open(_is_any_modal_open())
 
 
 func _on_advance_day_pressed() -> void:
@@ -490,7 +550,7 @@ func _draw_minimap() -> void:
 			var owned: bool = not BusinessEngine.get_business_for_plot(str(p.get("id", ""))).is_empty()
 			_minimap_ctrl.draw_circle(dp, 3.8, Color(0.25, 0.95, 0.55) if owned else Color(0.95, 0.78, 0.25))
 
-	# Active Delivery Beacon
+	# Active Delivery Beacon (Green)
 	if not GameState.active_delivery.is_empty():
 		var ta: Array = GameState.active_delivery.get("target_pos", [0.0, 0.0, 0.0])
 		var tp := center + Vector2((float(ta[0]) - px) * scale_m, (float(ta[2]) - pz) * scale_m)
@@ -498,11 +558,40 @@ func _draw_minimap() -> void:
 		tp.y = clampf(tp.y, 6.0, sz.y - 6.0)
 		_minimap_ctrl.draw_circle(tp, 5.5, Color(0.20, 1.0, 0.45))
 
-	# Player Marker
+	# Active Vehicle Gig / Payphone Beacon (Cyan)
+	var gig_data: Dictionary = GameState.vehicle_mission if not GameState.vehicle_mission.is_empty() else GameState.payphone_contract
+	if not gig_data.is_empty():
+		var ga: Array = gig_data.get("target_pos", gig_data.get("pos", [0.0, 0.0, 0.0]))
+		var gp := center + Vector2((float(ga[0]) - px) * scale_m, (float(ga[2]) - pz) * scale_m)
+		gp.x = clampf(gp.x, 6.0, sz.x - 6.0)
+		gp.y = clampf(gp.y, 6.0, sz.y - 6.0)
+		_minimap_ctrl.draw_circle(gp, 5.5, Color(0.22, 0.88, 1.0))
+
+	# Player Heading Arrow on Minimap
+	var yaw: float = 0.0
+	var town := get_tree().get_first_node_in_group("town_map")
+	if town != null and town.player != null:
+		yaw = town.player.in_vehicle.rotation.y if town.player.in_vehicle != null else town.player.camera_yaw
+	var fwd_2d := Vector2(-sin(yaw), -cos(yaw))
 	_minimap_ctrl.draw_circle(center, 4.5, Color(1.0, 0.35, 0.55))
+	_minimap_ctrl.draw_line(center, center + fwd_2d * 10.0, Color(1.0, 0.90, 0.35), 2.5)
 
 
 func _refresh_hud() -> void:
+	if _drive_lbl != null:
+		var town_n := get_tree().get_first_node_in_group("town_map")
+		if town_n != null and town_n.player != null and town_n.player.in_vehicle != null:
+			var veh: Node3D = town_n.player.in_vehicle
+			var mph: int = int(round(absf(float(veh.get("_current_speed"))) * 2.1))
+			var v_hp: int = int(round(float(veh.get("hp"))))
+			var v_mhp: int = maxi(1, int(round(float(veh.get("max_hp")))))
+			var st_names: Array = ["Ambient", "Synth Coast FM", "Founder Talk FM"]
+			var st_txt: String = st_names[GameState.radio_station % 3]
+			var cc_txt: String = " | Cold-Chain" if GameState.has_cold_chain_vehicle() else ""
+			_drive_lbl.text = "%d MPH | HP: %d/%d | Radio: %s%s" % [mph, v_hp, v_mhp, st_txt, cc_txt]
+			_drive_lbl.visible = true
+		else:
+			_drive_lbl.visible = false
 	var dist_name: String = str(DataManager.get_district(GameState.current_district_id).get("name", GameState.current_district_id))
 	var nw: float = GameState.compute_net_worth(BusinessEngine.businesses)
 	_top_stats_lbl.text = "Cash: $%.2f | Net Worth: $%.2f | Day %d (%02d:00, %s) | %s | Trunk: %d/%d" % [
@@ -515,6 +604,12 @@ func _refresh_hud() -> void:
 		GameState.get_cargo_total(),
 		GameState.get_vehicle_cargo_capacity(),
 	]
+	if _heat_lbl != null:
+		var stars: String = ""
+		for s_i in range(5):
+			stars += "★" if s_i < GameState.heat_level else "☆"
+		_heat_lbl.text = "Heat: %s | Cases: %d/12 | Jumps: %d/6" % [stars, GameState.briefcases_collected.size(), GameState.stunt_jumps_completed.size()]
+		_heat_lbl.modulate = Color(1.0, 0.35, 0.35) if GameState.heat_level >= 1 else Color(0.85, 0.92, 0.96)
 
 	var prog: Dictionary = MissionEngine.evaluate_progress()
 	if not GameState.active_delivery.is_empty():
@@ -523,6 +618,22 @@ func _refresh_hud() -> void:
 		_mission_body_lbl.text = "Deliver 3 crates to %s for $%.2f (+8%% PMF)!\nFollow the green beacon!" % [
 			str(GameState.active_delivery.get("dest_name", "")),
 			float(GameState.active_delivery.get("payout", 0.0)),
+		]
+	elif not GameState.vehicle_mission.is_empty():
+		var v_left: int = int(ceil(float(GameState.vehicle_mission.get("time_left", 0.0))))
+		_mission_title_lbl.text = "%s (%ds)" % [str(GameState.vehicle_mission.get("mode", "Gig")), v_left]
+		_mission_body_lbl.text = "Drive to %s for $%.0f (Streak x%d)!\nFollow the cyan beacon!" % [
+			str(GameState.vehicle_mission.get("dest_name", "")),
+			float(GameState.vehicle_mission.get("payout", 0.0)),
+			GameState.vehicle_streak + 1,
+		]
+	elif not GameState.payphone_contract.is_empty():
+		var p_left: int = int(ceil(float(GameState.payphone_contract.get("time_left", 0.0))))
+		_mission_title_lbl.text = "PAYPHONE GIG (%ds)" % p_left
+		_mission_body_lbl.text = "%s\nReach %s for $%.0f (Cyan beacon)!" % [
+			str(GameState.payphone_contract.get("title", "")),
+			str(GameState.payphone_contract.get("dest_name", "")),
+			float(GameState.payphone_contract.get("payout", 0.0)),
 		]
 	elif GameState.free_play_mode:
 		_mission_title_lbl.text = "FREE-PLAY MODE — Runway City Empire"

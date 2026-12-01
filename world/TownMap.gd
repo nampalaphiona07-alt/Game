@@ -10,6 +10,7 @@ const PortalScript := preload("res://world/BuildingPortal.gd")
 const VenturePlotScript := preload("res://world/VenturePlot.gd")
 const StreetPropScript := preload("res://world/StreetProp.gd")
 const TrafficCarScript := preload("res://world/TrafficCar.gd")
+const CollectibleScript := preload("res://world/CollectibleProp.gd")
 const TexFactory := preload("res://world/TextureFactory.gd")
 const HUDScene := preload("res://scenes/ui/WorldHUD.tscn")
 
@@ -27,7 +28,7 @@ var _interior_props_root: Node3D
 var _in_interior: bool = false
 var _saved_exterior_pos: Vector3 = Vector3.ZERO
 var _hour_timer: float = 0.0
-var _ui_open_count: int = 0
+var _ui_modal_open: bool = false
 
 
 func _ready() -> void:
@@ -443,6 +444,73 @@ func _build_venture_plots_and_street_props() -> void:
 	deliv_target.prop_title = "Concierge Delivery Drop-Off"
 	_world_root.add_child(deliv_target)
 
+	# GTA3-Style Street Gig / Payphone Beacon
+	var gig_target := StreetPropScript.new()
+	gig_target.prop_type = "gig_beacon"
+	gig_target.prop_title = "Gig Drop-Off Ring"
+	_world_root.add_child(gig_target)
+
+	# Runway Spray & Tune Garages (Pay 'n' Spray equivalent)
+	for sb_pos in [Vector3(-12.0, 0.0, -48.0), Vector3(46.0, 0.0, 46.0)]:
+		var sb := StreetPropScript.new()
+		sb.prop_type = "spray_bay"
+		sb.prop_title = "Runway Spray & Tune ($85)"
+		sb.position = sb_pos
+		_world_root.add_child(sb)
+
+	# Street Payphone Mission Kiosks
+	var phone_specs: Array = [
+		["Oakwood Payphone", Vector3(-84.0, 0.0, -46.0)],
+		["Harborfront Payphone", Vector3(48.0, 0.0, -46.0)],
+		["Meridian Alley Payphone", Vector3(14.0, 0.0, 18.0)],
+	]
+	for pspec in phone_specs:
+		var pp := StreetPropScript.new()
+		pp.prop_type = "payphone"
+		pp.prop_title = pspec[0]
+		pp.position = pspec[1]
+		_world_root.add_child(pp)
+
+	# Port Aurelia Import/Export Vehicle Garage
+	var ie := StreetPropScript.new()
+	ie.prop_type = "import_export"
+	ie.prop_title = "Port Aurelia Import/Export Garage"
+	ie.position = Vector3(-42.0, 0.0, 148.0)
+	_world_root.add_child(ie)
+
+	# 12 Hidden Golden Briefcases across alleys & landmarks
+	var case_coords: Array = [
+		Vector3(-96.0, 0.0, -96.0), Vector3(-56.0, 0.0, -82.0), Vector3(18.0, 0.0, -88.0),
+		Vector3(88.0, 0.0, -76.0), Vector3(-88.0, 0.0, -14.0), Vector3(-16.0, 0.0, -16.0),
+		Vector3(24.0, 0.0, 22.0), Vector3(88.0, 0.0, 16.0), Vector3(-88.0, 0.0, 86.0),
+		Vector3(16.0, 0.0, 84.0), Vector3(54.0, 0.0, 158.0), Vector3(-54.0, 0.0, 156.0),
+	]
+	for ci in range(case_coords.size()):
+		var bc := CollectibleScript.new()
+		bc.setup_item("briefcase", "case_%d" % (ci + 1), case_coords[ci])
+		_world_root.add_child(bc)
+
+	# 4 Compliance Star Vouchers (clear -1 Heat Star)
+	for vi in range(4):
+		var v_coords: Array = [Vector3(-48.0, 0.0, -18.0), Vector3(42.0, 0.0, -18.0), Vector3(-28.0, 0.0, 82.0), Vector3(28.0, 0.0, 140.0)]
+		var hv := CollectibleScript.new()
+		hv.setup_item("heat_voucher", "voucher_%d" % vi, v_coords[vi])
+		_world_root.add_child(hv)
+
+	# 6 Neon Stunt Jump Ramps along avenues & harbor
+	var ramp_specs: Array = [
+		["jump_1", Vector3(-36.0, 0.0, -70.0), 0.0],
+		["jump_2", Vector3(36.0, 0.0, -70.0), 180.0],
+		["jump_3", Vector3(0.0, 0.0, -36.0), 90.0],
+		["jump_4", Vector3(0.0, 0.0, 36.0), -90.0],
+		["jump_5", Vector3(-36.0, 0.0, 122.0), 0.0],
+		["jump_6", Vector3(36.0, 0.0, 122.0), 180.0],
+	]
+	for rspec in ramp_specs:
+		var sr := CollectibleScript.new()
+		sr.setup_item("stunt_ramp", rspec[0], rspec[1], rspec[2])
+		_world_root.add_child(sr)
+
 
 func _build_vehicles() -> void:
 	var starter := VehicleScript.new()
@@ -491,6 +559,13 @@ func _build_traffic_cars() -> void:
 		var shifted2: Array = loop_wide.slice(j) + loop_wide.slice(0, j)
 		tc2.setup_route(shifted2, colors[(j + 2) % colors.size()], 13.5 + float(j))
 		_world_root.add_child(tc2)
+
+	# 2 Compliance Patrol Cruisers (patrol avenues; pursue when Heat >= 1)
+	for p_i in range(2):
+		var patrol := TrafficCarScript.new()
+		var p_route: Array = loop_outer.slice(p_i * 2) + loop_outer.slice(0, p_i * 2)
+		patrol.setup_route(p_route, Color(0.14, 0.22, 0.42), 12.0, true)
+		_world_root.add_child(patrol)
 
 
 func _build_single_building(b: Dictionary, tint: Color) -> void:
@@ -775,7 +850,7 @@ func teleport_to_district(district_id: String) -> void:
 
 
 func _process(delta: float) -> void:
-	if _ui_open_count > 0:
+	if _ui_modal_open:
 		return
 	if not GameState.active_delivery.is_empty():
 		var left: float = float(GameState.active_delivery.get("time_left", 0.0)) - delta
@@ -784,6 +859,26 @@ func _process(delta: float) -> void:
 			GameState.active_delivery.clear()
 			EventBus.delivery_mission_updated.emit({})
 			EventBus.toast_requested.emit("Delivery Expired", "Customer couldn't wait—start another Concierge run from the Business Hub!", "info")
+	if not GameState.vehicle_mission.is_empty():
+		var vleft: float = float(GameState.vehicle_mission.get("time_left", 0.0)) - delta
+		GameState.vehicle_mission["time_left"] = vleft
+		if vleft <= 0.0:
+			GameState.vehicle_mission.clear()
+			GameState.vehicle_streak = 0
+			EventBus.vehicle_mission_updated.emit({})
+			EventBus.toast_requested.emit("Fare Timed Out", "Passenger/freight window closed—streak reset.", "info")
+	if not GameState.payphone_contract.is_empty():
+		var pleft: float = float(GameState.payphone_contract.get("time_left", 0.0)) - delta
+		GameState.payphone_contract["time_left"] = pleft
+		if pleft <= 0.0:
+			GameState.payphone_contract.clear()
+			EventBus.vehicle_mission_updated.emit({})
+			EventBus.toast_requested.emit("Payphone Contract Expired", "Answer another ringing payphone to try again!", "info")
+	if GameState.heat_level > 0 and GameState.heat_level <= 2:
+		GameState.heat_decay_timer -= delta
+		if GameState.heat_decay_timer <= 0.0:
+			GameState.reduce_heat(1)
+			GameState.heat_decay_timer = 18.0
 	_hour_timer += delta
 	if _hour_timer >= GameState.seconds_per_game_hour:
 		_hour_timer = 0.0
@@ -882,6 +977,6 @@ func _on_ui_panel_requested(_panel: String) -> void:
 
 
 func set_ui_modal_open(is_open: bool) -> void:
-	_ui_open_count = maxi(0, _ui_open_count + (1 if is_open else -1))
+	_ui_modal_open = is_open
 	if player != null:
-		player.input_blocked = _ui_open_count > 0
+		player.input_blocked = _ui_modal_open

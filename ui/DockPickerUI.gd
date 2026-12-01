@@ -21,9 +21,14 @@ func _ready() -> void:
 
 
 func _build_ui() -> void:
+	var margin := MarginContainer.new()
+	for side in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+		margin.add_theme_constant_override(side, 18)
+	add_child(margin)
+
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 10)
-	add_child(root)
+	margin.add_child(root)
 
 	var top := HBoxContainer.new()
 	_title_lbl = Label.new()

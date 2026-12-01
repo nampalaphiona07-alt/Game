@@ -539,3 +539,119 @@ func apply_foundation_grant(grant_id: String, biz_id: String) -> Dictionary:
 		return {"ok": true, "won": true, "award": award, "prob": prob, "expected": expected_val}
 	EventBus.toast_requested.emit("Grant Deferred", "Foundation requested more traction (%.0f%% odds). Boost PMF or Pitch score & reapply!" % (prob * 100.0), "warning")
 	return {"ok": true, "won": false, "prob": prob, "expected": expected_val}
+
+
+func toggle_vehicle_mission(vehicle_class: String) -> Dictionary:
+	if not GameState.vehicle_mission.is_empty():
+		GameState.vehicle_mission.clear()
+		EventBus.vehicle_mission_updated.emit({})
+		EventBus.toast_requested.emit("Gig Cancelled", "Vehicle side-mission ended.", "info")
+		return {"ok": true, "active": false}
+	var is_freight: bool = vehicle_class in ["van", "truck", "hauler"]
+	var mode_name: String = "Express Freight Run" if is_freight else "Founder Ride-Share Fare"
+	var dists: Array = DataManager.districts
+	if dists.is_empty():
+		return {"ok": false}
+	var pick_idx: int = (GameState.vehicle_streak + GameState.day) % dists.size()
+	var dest: Dictionary = dists[pick_idx]
+	var c_arr: Array = dest.get("center", [0.0, 0.0, 0.0])
+	var payout: float = snappedf((55.0 if is_freight else 38.0) * (1.0 + 0.25 * float(mini(6, GameState.vehicle_streak))), 0.01)
+	GameState.vehicle_mission = {
+		"mode": mode_name,
+		"dest_id": dest.get("id", ""),
+		"dest_name": dest.get("name", "District"),
+		"target_pos": [float(c_arr[0]) + 8.0, 0.0, float(c_arr[2]) + 14.0],
+		"time_left": 70.0,
+		"payout": payout,
+	}
+	EventBus.vehicle_mission_updated.emit(GameState.vehicle_mission)
+	EventBus.toast_requested.emit(mode_name + " Started!", "Drive to %s in 70s for $%.0f (Streak x%d)!" % [dest.get("name", ""), payout, GameState.vehicle_streak + 1], "info")
+	return {"ok": true, "active": true, "mission": GameState.vehicle_mission}
+
+
+func complete_vehicle_mission() -> Dictionary:
+	if GameState.vehicle_mission.is_empty():
+		return {"ok": false}
+	var vm: Dictionary = GameState.vehicle_mission.duplicate(true)
+	var payout: float = float(vm.get("payout", 40.0))
+	GameState.vehicle_streak += 1
+	GameState.vehicle_mission.clear()
+	GameState.add_personal_cash(payout, "%s (Streak %d)" % [vm.get("mode", "Gig"), GameState.vehicle_streak])
+	GameState.adjust_score("reputation", 1.5)
+	EventBus.vehicle_mission_updated.emit({})
+	EventBus.toast_requested.emit("Fare Complete! +$%.0f" % payout, "Streak %d! Press [G] for next fare or chain bonus!" % GameState.vehicle_streak, "cash")
+	return {"ok": true, "payout": payout, "streak": GameState.vehicle_streak}
+
+
+func start_payphone_contract(phone_id: String) -> Dictionary:
+	if not GameState.payphone_contract.is_empty():
+		EventBus.toast_requested.emit("Payphone Contract Active", "Finish your current contract at %s first!" % GameState.payphone_contract.get("dest_name", ""), "info")
+		return {"ok": false}
+	var contracts: Array = [
+		{"title": "Midnight Market Sample Drop", "dest_id": "meridian_plaza", "dest_name": "Meridian Plaza", "pos": [18.0, 0.0, 12.0], "payout": 145.0},
+		{"title": "Polytech Hackathon Pitch Brief", "dest_id": "polytech_campus", "dest_name": "Polytech Campus", "pos": [-66.0, 0.0, 12.0], "payout": 165.0},
+		{"title": "Port Customs Priority Rush", "dest_id": "port_aurelia", "dest_name": "Port Aurelia", "pos": [12.0, 0.0, 146.0], "payout": 190.0},
+	]
+	var idx: int = abs(phone_id.hash() + GameState.day) % contracts.size()
+	var c: Dictionary = contracts[idx].duplicate(true)
+	c["time_left"] = 85.0
+	GameState.payphone_contract = c
+	EventBus.vehicle_mission_updated.emit(c)
+	EventBus.toast_requested.emit("Payphone Contract: " + c["title"], "Reach %s within 85s for $%.0f!" % [c["dest_name"], float(c["payout"])], "info")
+	return {"ok": true, "contract": c}
+
+
+func complete_payphone_contract() -> Dictionary:
+	if GameState.payphone_contract.is_empty():
+		return {"ok": false}
+	var c: Dictionary = GameState.payphone_contract.duplicate(true)
+	var payout: float = float(c.get("payout", 150.0))
+	GameState.payphone_contract.clear()
+	GameState.add_personal_cash(payout, "Payphone Street Contract: %s" % c.get("title", ""))
+	GameState.add_knowledge("marketing_sales", 5.0)
+	EventBus.vehicle_mission_updated.emit({})
+	EventBus.toast_requested.emit("Contract Fulfilled! +$%.0f" % payout, str(c.get("title", "")), "cash")
+	return {"ok": true, "payout": payout}
+
+
+func collect_briefcase(case_id: String) -> Dictionary:
+	if GameState.briefcases_collected.has(case_id):
+		return {"ok": false}
+	GameState.briefcases_collected[case_id] = true
+	var cnt: int = GameState.briefcases_collected.size()
+	GameState.add_personal_cash(150.0, "Golden Briefcase #%d found" % cnt)
+	EventBus.briefcase_collected.emit(cnt, 12)
+	var perk_msg: String = "+$150 cash!"
+	if cnt % 3 == 0:
+		GameState.adjust_score("reputation", 6.0)
+		GameState.add_personal_cash(200.0, "Safehouse Briefcase Milestone (%d/12)" % cnt)
+		perk_msg = "Milestone %d/12! +$350 total & +6 Reputation!" % cnt
+	EventBus.toast_requested.emit("Golden Briefcase (%d/12)" % cnt, perk_msg, "milestone")
+	return {"ok": true, "count": cnt}
+
+
+func record_stunt_jump(jump_id: String) -> Dictionary:
+	var first_time: bool = not GameState.stunt_jumps_completed.has(jump_id)
+	GameState.stunt_jumps_completed[jump_id] = true
+	var bonus: float = 120.0 if first_time else 35.0
+	GameState.add_personal_cash(bonus, "Unique Stunt Jump (%s)" % jump_id)
+	EventBus.stunt_jump_landed.emit(GameState.stunt_jumps_completed.size(), bonus)
+	EventBus.toast_requested.emit(
+		"INSANE STUNT BONUS! +$%.0f" % bonus,
+		"Unique Stunt Jumps: %d / 6" % GameState.stunt_jumps_completed.size(),
+		"milestone"
+	)
+	return {"ok": true, "count": GameState.stunt_jumps_completed.size(), "bonus": bonus}
+
+
+func deliver_import_export_vehicle(v_class: String) -> Dictionary:
+	if v_class in GameState.import_export_completed:
+		return {"ok": false, "error": "Already exported a %s today! Try another vehicle class." % v_class}
+	var payouts: Dictionary = {"car": 360.0, "van": 420.0, "truck": 520.0, "hauler": 650.0, "scooter": 180.0}
+	var amt: float = float(payouts.get(v_class, 300.0))
+	GameState.import_export_completed.append(v_class)
+	GameState.add_personal_cash(amt, "Port Aurelia Import/Export (%s)" % v_class)
+	GameState.adjust_score("business_resilience", 4.0)
+	EventBus.toast_requested.emit("Import/Export Delivered! +$%.0f" % amt, "Delivered %s to Port Aurelia Dock (%d/5 classes)." % [v_class.capitalize(), GameState.import_export_completed.size()], "cash")
+	return {"ok": true, "payout": amt}
+

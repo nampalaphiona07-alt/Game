@@ -141,7 +141,7 @@ func _build_ui() -> void:
 	rv.add_child(_jacket_option)
 
 	var controls_info := Label.new()
-	controls_info.text = "Controls:\n• WASD / Arrows: Move   • Shift: Sprint\n• Right-Drag: Camera   • Scroll: Zoom\n• E: Talk / Enter Building   • F: Drive Vehicle\n• B: Business Hub   • T: Strategy Board\n• M: City Map   • J: Learning Journal"
+	controls_info.text = "Controls:\n• WASD / Arrows: Move & Drive   • Shift: Sprint   • Space: Jump / Drift\n• Right-Drag: Orbit Camera   • Scroll: Zoom\n• E: Talk / Lease Plot / Manage Shop / Dock / Dealership\n• F: Drive Vehicle   • R: Runway FM Radio   • H: Horn\n• B: Business Hub   • T: Strategy Board & 2x2 Matrix\n• M: Blueprint Map   • J: Learning Journal"
 	controls_info.autowrap_mode = TextServer.AUTOWRAP_WORD
 	controls_info.modulate = Color(0.80, 0.88, 0.94)
 	rv.add_child(controls_info)

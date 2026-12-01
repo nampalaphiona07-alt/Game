@@ -522,6 +522,15 @@ func _refresh_ventures_tab() -> void:
 			int(snap.get("runway_days", 0)),
 		]
 		row.add_child(info)
+		var select_btn := Button.new()
+		select_btn.text = "Select"
+		select_btn.pressed.connect(func() -> void:
+			_selected_biz_id = bid
+			refresh()
+			_tabs.current_tab = 1
+		)
+		row.add_child(select_btn)
+
 		var draw_btn := Button.new()
 		draw_btn.text = "Draw $100"
 		draw_btn.pressed.connect(func() -> void:
@@ -553,12 +562,23 @@ func _refresh_selected_business_tabs() -> void:
 		(_edit_seg_checks[s] as CheckBox).button_pressed = s in segs
 
 	var funnel: Dictionary = biz.get("funnel", {})
+	var ltv_cac: float = float(snap.get("ltv_cac_ratio", 0.0))
+	var unit_margin: float = float(snap.get("unit_margin", 0.0))
+	var health_tag: String = "HEALTHY (LTV >= 3x CAC)"
+	if unit_margin <= 0.0:
+		health_tag = "CRITICAL: NEGATIVE MARGIN — Raise price or lower unit cost!"
+	elif ltv_cac < 1.2:
+		health_tag = "WARNING: LTV < CAC — Improve quality/retention before scaling ads!"
+	elif ltv_cac < 3.0:
+		health_tag = "BUILDING: Aim for LTV >= 3.0x CAC via Multipliers & Repeat Quality"
 	_econ_summary_lbl.text = (
-		"Venture: %s | Market Price: $%.2f | Rival Price: $%.2f | Unit Cost: $%.2f\n" +
+		"Venture: %s | Unit Health: %s\n" +
+		"Market Price: $%.2f | Rival Price: $%.2f | Unit Cost: $%.2f\n" +
 		"Unit Margin: $%.2f (%.1f%%) | Break-Even: %d units/day | CAC: $%.2f | LTV: $%.2f | LTV:CAC = %.2fx\n" +
 		"GTM Funnel -> Unaware: %d | Aware: %d | Interested: %d | Customers: %d | Referrers: %d"
 	) % [
 		biz.get("name", ""),
+		health_tag,
 		float(market.get("market_price", 20.0)),
 		float(market.get("rival_price", 20.0)),
 		float(biz.get("unit_cost", 10.0)),

@@ -12,11 +12,9 @@ A ready-to-extract archive is also included at `RunwayCity_Godot_Project.zip`.
 ## Controls
 - **WASD / Arrow Keys**: Move / Drive (Hold **Shift** to sprint, **Space** to jump or handbrake drift in vehicles)
 - **Right-Click Drag**: Orbit camera | **Mouse Wheel**: Zoom
-- **E**: Talk to NPCs (including multi-round BATNA Negotiations & 40s Pitch Simulator), lease `FOR LEASE` 3D storefronts, open Street Quick Menu / sweep register / unload trunk at your shop, pick wholesale cargo at Docks, mystery-shop MetroMart, rent billboards, visit Runway Motors Dealership, enter 6 tailored building interiors
-- **F**: Board or exit nearby vehicles | **R**: Cycle in-car **Runway FM** radio (`Synth Coast FM` / `Founder Talk Radio`) | **H**: Car horn
-- **B**: Business Hub (Launch ventures onto 3D plots across 13 sectors, Cold-Chain, Symbolic vs Free Pilots, Beachhead Focus, Foundation Grants, Co-Founder Equity Splits, Concierge MVP deliveries)
-- **T**: Visual Strategy & Brainstorming Board + **2x2 Competitive Positioning Matrix**
-- **M**: Interactive 2D Blueprint City Map & Transit | **Corner Minimap Radar** always live in HUD
+- **E**: Talk to NPCs (BATNA Negotiations & 40s Pitch Sim), lease `FOR LEASE` plots, manage shop / unload trunk, Dock Picker, Payphones, Spray & Tune (`$85`), Import/Export Garage, Dealership, 6 Interiors
+- **F**: Board or exit ANY vehicle (fleet OR street sedans!) | **G**: Toggle Ride-Share / Express Freight Vehicle Gigs | **R**: Runway FM Radio | **H**: Horn
+- **B**: Business Hub | **T**: Strategy Board & 2x2 Matrix | **M**: Clickable 2D Blueprint Map | **J**: Learning Journal | **Collectibles**: 12 Golden Briefcases, 6 Stunt Ramps, 5-Star Compliance Heat System
 - **J**: Learning Journal (Curriculum mastery, reference cards, reflective decision diagnostics)
 - **Esc**: Pause & Save Menu
 

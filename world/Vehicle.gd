@@ -10,11 +10,15 @@ extends CharacterBody3D
 @export var turn_speed: float = 2.6
 @export var body_color: Color = Color(0.18, 0.72, 0.68)
 
+var max_hp: float = 100.0
+var hp: float = 100.0
+var mass: float = 1200.0
 var driver: Node3D = null
 var _current_speed: float = 0.0
 var _visual_root: Node3D
 var _wheels: Array = []
 var _headlight_spot: SpotLight3D
+var _smoke_particles: GPUParticles3D
 
 
 func _ready() -> void:
@@ -31,9 +35,27 @@ func _ready() -> void:
 	_headlight_spot.position = Vector3(0.0, 0.85, -1.8)
 	_headlight_spot.visible = false
 	add_child(_headlight_spot)
+	_setup_smoke()
 	_apply_config_from_id(vehicle_id)
 	_build_mesh()
 	EventBus.active_vehicle_switched.connect(_on_vehicle_switched)
+
+
+func _setup_smoke() -> void:
+	_smoke_particles = GPUParticles3D.new()
+	_smoke_particles.amount = 18
+	_smoke_particles.lifetime = 0.8
+	_smoke_particles.emitting = false
+	var pmat := ParticleProcessMaterial.new()
+	pmat.direction = Vector3(0.0, 1.0, 0.2)
+	pmat.initial_velocity_min = 1.8
+	pmat.initial_velocity_max = 3.2
+	_smoke_particles.process_material = pmat
+	var sm := BoxMesh.new()
+	sm.size = Vector3(0.32, 0.32, 0.32)
+	_smoke_particles.draw_pass_1 = sm
+	_smoke_particles.position = Vector3(0.0, 1.0, -1.2)
+	add_child(_smoke_particles)
 
 
 func _on_vehicle_switched(new_vid: String) -> void:
@@ -51,8 +73,20 @@ func _apply_config_from_id(vid: String) -> void:
 	max_speed = float(cfg.get("max_speed", max_speed))
 	accel = float(cfg.get("accel", accel))
 	turn_speed = float(cfg.get("turn_speed", turn_speed))
+	mass = float(cfg.get("mass", 1200.0))
+	max_hp = float(cfg.get("max_hp", 100.0))
+	hp = max_hp
 	var c_arr: Array = cfg.get("color", [0.18, 0.72, 0.68])
 	body_color = Color(float(c_arr[0]), float(c_arr[1]), float(c_arr[2]))
+
+
+func repair_and_respray(new_col: Color) -> void:
+	hp = max_hp
+	body_color = new_col
+	if _smoke_particles != null:
+		_smoke_particles.emitting = false
+	_build_mesh()
+	EventBus.vehicle_hp_changed.emit(hp, max_hp)
 
 
 func _build_mesh() -> void:
@@ -162,6 +196,7 @@ func set_driver(p_driver: Node3D) -> void:
 	else:
 		AudioManager.set_radio_mode(GameState.radio_station)
 		AudioManager.set_engine_sound(true, 0.0)
+		EventBus.vehicle_hp_changed.emit(hp, max_hp)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -169,6 +204,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("car_horn"):
 		AudioManager.play_sfx("horn")
+	elif event.is_action_pressed("vehicle_mission_toggle"):
+		LearningEngine.toggle_vehicle_mission(vehicle_class)
 	elif event.is_action_pressed("radio_cycle"):
 		GameState.radio_station = (GameState.radio_station + 1) % 3
 		AudioManager.set_radio_mode(GameState.radio_station)
@@ -214,7 +251,16 @@ func _physics_process(delta: float) -> void:
 	var forward: Vector3 = -global_transform.basis.z
 	velocity.x = forward.x * _current_speed
 	velocity.z = forward.z * _current_speed
+	var pre_spd: float = absf(_current_speed)
 	move_and_slide()
+	if get_slide_collision_count() > 0 and pre_spd > 15.0:
+		hp = maxf(12.0, hp - pre_spd * 0.42)
+		_current_speed *= 0.45
+		EventBus.vehicle_hp_changed.emit(hp, max_hp)
+		if pre_spd > 21.0 and driver != null:
+			GameState.add_heat(1, "Reckless high-speed collision!")
+	if _smoke_particles != null:
+		_smoke_particles.emitting = (hp < max_hp * 0.38)
 	if driver != null and is_instance_valid(driver):
 		AudioManager.set_engine_sound(true, absf(_current_speed) / maxf(1.0, max_speed))
 	if _headlight_spot != null:
@@ -222,5 +268,5 @@ func _physics_process(delta: float) -> void:
 		_headlight_spot.visible = (driver != null and is_dusk)
 	for w in _wheels:
 		(w as Node3D).rotate_x(-_current_speed * delta * 1.8)
-	global_position.x = clampf(global_position.x, -125.0, 125.0)
-	global_position.z = clampf(global_position.z, -125.0, 185.0)
+	global_position.x = clampf(global_position.x, -122.0, 122.0)
+	global_position.z = clampf(global_position.z, -122.0, 162.0)
